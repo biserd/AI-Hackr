@@ -52,7 +52,7 @@
     "checkedAt": "2026-11-11T01:28:01.774Z",
     "livemode": false,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "3471f3da58011992846fff38e351d1062952e47cb03d5d201cfa7bfdcb33ffee",
+    "sourceDigest": "1a31691efd2863c3b20f0291240e80016997bb330bffd24c730cd8c889567980",
     "stagingVersion": "d9efc81b-9269-466c-bca6-4bb94ea2910e",
     "checks": {
       "checkout": {
@@ -181,12 +181,13 @@
       "authenticatedReviewerSession": true,
       "passed": true,
       "invalidWebhookStatus": 400
-    }
+    },
+    "evidenceMode": "inherited"
   },
   "site": {
-    "checkedAt": "2026-11-13T14:04:36.972Z",
+    "checkedAt": "2026-11-30T14:12:31.358Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "3471f3da58011992846fff38e351d1062952e47cb03d5d201cfa7bfdcb33ffee",
+    "sourceDigest": "1a31691efd2863c3b20f0291240e80016997bb330bffd24c730cd8c889567980",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -411,7 +412,7 @@
   "oauth": {
     "checkedAt": "2026-11-13T00:22:10.586Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "3471f3da58011992846fff38e351d1062952e47cb03d5d201cfa7bfdcb33ffee",
+    "sourceDigest": "1a31691efd2863c3b20f0291240e80016997bb330bffd24c730cd8c889567980",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -461,12 +462,13 @@
     },
     "accountFingerprint": "1e5ca11420126c9ba3d472aab6352401ec95c4ba372fe85c3b54124548c6e2c9",
     "redeployVersion": "c922e91e-cd6a-41ea-bf43-03a2e2781bd8",
-    "observedSourceDigest": "ad07a3e1915aaa293c1518cd19189e7470184ba493bb81f9074e5df4c0ab2f72"
+    "observedSourceDigest": "ad07a3e1915aaa293c1518cd19189e7470184ba493bb81f9074e5df4c0ab2f72",
+    "evidenceMode": "inherited"
   },
   "oauthPublic": {
-    "checkedAt": "2026-11-13T14:04:36.972Z",
+    "checkedAt": "2026-11-30T14:12:31.375Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "3471f3da58011992846fff38e351d1062952e47cb03d5d201cfa7bfdcb33ffee",
+    "sourceDigest": "1a31691efd2863c3b20f0291240e80016997bb330bffd24c730cd8c889567980",
     "passed": true,
     "checks": {
       "discovery": {
@@ -513,7 +515,7 @@
     "passed": true,
     "checkedAt": "2026-11-11T01:28:01.774Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "3471f3da58011992846fff38e351d1062952e47cb03d5d201cfa7bfdcb33ffee",
+    "sourceDigest": "1a31691efd2863c3b20f0291240e80016997bb330bffd24c730cd8c889567980",
     "stagingVersion": "d9efc81b-9269-466c-bca6-4bb94ea2910e",
     "authenticatedCustomerSession": true,
     "privateCustomerScrape": true,
@@ -608,12 +610,13 @@
       "authenticatedReviewerSession": true,
       "passed": true,
       "invalidWebhookStatus": 400
-    }
+    },
+    "evidenceMode": "inherited"
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "3471f3da58011992846fff38e351d1062952e47cb03d5d201cfa7bfdcb33ffee",
+  "sourceDigest": "1a31691efd2863c3b20f0291240e80016997bb330bffd24c730cd8c889567980",
   "portalVerified": true,
-  "stagingVersion": "f5d634b1-4cbd-4aa7-928b-e45003fd9816",
+  "stagingVersion": "1c459ef5-3fde-434e-820b-08fa18b4ee58",
   "mcpGuideDiscoveryVerification": {
     "checkedAt": "2026-11-13T14:04:36.972Z",
     "priorSourceDigest": "ad07a3e1915aaa293c1518cd19189e7470184ba493bb81f9074e5df4c0ab2f72",
@@ -622,5 +625,15 @@
       "content/pages.mjs"
     ],
     "evidenceBasis": "Only public guide copy changed. Live site and anonymous OAuth transport checks ran against this staging source. Prior integration evidence for the unchanged runtime is inherited and retains the original observed source digests."
+  },
+  "migrationGuideVerification": {
+    "checkedAt": "2026-11-30T14:12:31.358Z",
+    "priorSourceDigest": "3471f3da58011992846fff38e351d1062952e47cb03d5d201cfa7bfdcb33ffee",
+    "priorStagingVersion": "f5d634b1-4cbd-4aa7-928b-e45003fd9816",
+    "changedFiles": [
+      "content/manifest.mjs",
+      "content/pages.mjs"
+    ],
+    "evidenceBasis": "The public migration guide and its metadata changed. The complete site and public OAuth transport were verified on this staging version. Existing runtime integration evidence is inherited with the original observed source digests preserved."
   }
 }

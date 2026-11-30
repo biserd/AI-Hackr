@@ -9,7 +9,7 @@ export const docs=[
   ['mcp','Web scraping MCP server','Connect AIHackr’s web scraping MCP server with OAuth or an API key. Read a public URL as Markdown, extract JSON, or run a bounded crawl.','Integrations','Web Scraping MCP Server for AI Agents'],
   ['limits','Usage, limits and retention','Understand the AIHackr 1,200 free credits each month, crawl reservations, request limits, seven-day result retention and current service availability.','Operations'],
   ['errors','Errors and troubleshooting','Resolve AIHackr API authentication, URL, robots, rate-limit and crawl errors. Use error codes to decide when to correct a request or retry.','Operations'],
-  ['migration','Firecrawl API migration','Evaluate the documented Firecrawl-shaped REST subset in AIHackr. Compare supported routes, MCP tools and differences before changing your integration.','Integrations'],
+  ['migration','A Firecrawl alternative for public web scraping','Compare AIHackr and Firecrawl for public-page Markdown and bounded crawls. Check cost, supported REST routes and a one-page migration example.','Integrations','Firecrawl Alternative for Public Web Scraping'],
 ].map(([slug,title,description,category,seoTitle])=>({path:'/docs/'+slug,title,description,category,kind:'docs',seoTitle}));
 export const posts=[
   ['website-to-markdown-api','Turn a website into Markdown with an API','Convert a public URL to Markdown with the AIHackr API. Run a cURL example, keep the source URL, and learn when to use a bounded crawl.','Web scraping','7 min','Website to Markdown API: A cURL Tutorial','2026-11-11'],
