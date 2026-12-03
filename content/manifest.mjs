@@ -14,7 +14,7 @@ export const docs=[
 export const posts=[
   ['website-to-markdown-api','Turn a website into Markdown with an API','Convert a public URL to Markdown with the AIHackr API. Run a cURL example, keep the source URL, and learn when to use a bounded crawl.','Web scraping','7 min','Website to Markdown API: A cURL Tutorial','2026-11-11'],
   ['scrape-vs-crawl-vs-map','Scrape vs. crawl vs. map: choose the right request','Understand when to scrape one page, map its links or crawl a bounded section of a website, with AIHackr examples and usage considerations.','Engineering','6 min'],
-  ['web-data-for-rag','Build a source-aware web data pipeline for RAG','Plan a web-to-RAG workflow with bounded crawling, retained source metadata, chunking, validation and a refresh strategy.','AI workflows','8 min'],
+  ['web-data-for-rag','Build a source-aware web data pipeline for RAG','Plan a web-to-RAG workflow with bounded crawling, retained source metadata, chunking, validation and a refresh strategy.','AI workflows','8 min',undefined,'2026-12-03'],
   ['structured-data-extraction','Extract JSON from webpages without losing context','Use prompts and JSON schemas to turn public page content into structured data. Learn how to validate missing values and retain source context.','Tutorial','7 min'],
 ].map(([slug,title,description,category,readingTime,seoTitle,updated])=>({path:'/blog/'+slug,title,description,category,readingTime,kind:'post',date:published,seoTitle,updated}));
 export const landings=[
