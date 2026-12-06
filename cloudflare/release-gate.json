@@ -52,7 +52,7 @@
     "checkedAt": "2026-11-11T01:28:01.774Z",
     "livemode": false,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "3b6778acf54a52bc369fe373326407219a97d64ff93d9f948f88e9ed1c8f164f",
+    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
     "stagingVersion": "d9efc81b-9269-466c-bca6-4bb94ea2910e",
     "checks": {
       "checkout": {
@@ -185,9 +185,9 @@
     "evidenceMode": "inherited"
   },
   "site": {
-    "checkedAt": "2026-12-03T14:13:19.492Z",
+    "checkedAt": "2026-12-06T22:46:36.513Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "3b6778acf54a52bc369fe373326407219a97d64ff93d9f948f88e9ed1c8f164f",
+    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -412,7 +412,7 @@
   "oauth": {
     "checkedAt": "2026-11-13T00:22:10.586Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "3b6778acf54a52bc369fe373326407219a97d64ff93d9f948f88e9ed1c8f164f",
+    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -466,9 +466,9 @@
     "evidenceMode": "inherited"
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-03T14:13:19.487Z",
+    "checkedAt": "2026-12-06T22:46:36.511Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "3b6778acf54a52bc369fe373326407219a97d64ff93d9f948f88e9ed1c8f164f",
+    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
     "passed": true,
     "checks": {
       "discovery": {
@@ -515,7 +515,7 @@
     "passed": true,
     "checkedAt": "2026-11-11T01:28:01.774Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "3b6778acf54a52bc369fe373326407219a97d64ff93d9f948f88e9ed1c8f164f",
+    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
     "stagingVersion": "d9efc81b-9269-466c-bca6-4bb94ea2910e",
     "authenticatedCustomerSession": true,
     "privateCustomerScrape": true,
@@ -614,9 +614,9 @@
     "evidenceMode": "inherited"
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "3b6778acf54a52bc369fe373326407219a97d64ff93d9f948f88e9ed1c8f164f",
+  "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
   "portalVerified": true,
-  "stagingVersion": "897101dc-341f-4c2c-b2f8-8c39f430075f",
+  "stagingVersion": "c5ddb8a1-ed2f-45c6-9ce0-8428810b37fd",
   "mcpGuideDiscoveryVerification": {
     "checkedAt": "2026-11-13T14:04:36.972Z",
     "priorSourceDigest": "ad07a3e1915aaa293c1518cd19189e7470184ba493bb81f9074e5df4c0ab2f72",
@@ -654,5 +654,19 @@
       "productionAuditPassed": true,
       "unchangedWorkerSha256": "e62c955549101bd4ff963ee8d47c761828aabd77181aee38e22a3430874720b1"
     }
+  },
+  "activationVerification": {
+    "passed": true,
+    "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
+    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
+    "stagingVersion": "c5ddb8a1-ed2f-45c6-9ce0-8428810b37fd",
+    "checkedAt": "2026-12-06T22:47:29.386Z",
+    "checks": {
+      "anonymousRejected": true,
+      "operatorAggregate": true,
+      "historicalDeduplicationUnitTest": true,
+      "excludedAccountsUnitTest": true
+    },
+    "evidenceBasis": "The new operator-only route reads existing finalized credit transactions. The customer scrape, ledger settlement, billing, and signed-in OAuth implementations are unchanged. Staging site, public OAuth and MCP discovery, and the operator route were checked against this version. Inherited evidence keeps its original observed source digest."
   }
 }

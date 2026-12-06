@@ -12,6 +12,7 @@ import {billingWebhook,billingConfig} from './billing.mjs';
 import {PLANS,FREE_MONTHLY_CREDITS} from './plans.mjs';
 import {OAuthService} from './oauth-service.mjs';
 import {resourceMetadata,oauthChallenge} from './oauth-config.mjs';
+import {activationReport,firstScrapes} from './activation.mjs';
 
 export class BrowserWorkspace extends DurableObject {
   constructor(ctx,env){super(ctx,env);this.active=0;}
@@ -56,6 +57,7 @@ export class AccountDirectory extends DurableObject {
   async creditGrant(...args){return rpcResult(()=>this.accounts.creditGrant(...args));}
   async creditEntries(...args){return rpcResult(()=>this.accounts.creditEntries(...args));}
   async creditDaily(...args){return rpcResult(()=>this.accounts.creditDaily(...args));}
+  async firstScrapes(filters){return rpcResult(()=>firstScrapes(this.ctx.storage,filters));}
   async billingUpdate(...args){return rpcResult(()=>this.accounts.billingUpdate(...args));}
   async billingRisk(...args){return rpcResult(()=>this.accounts.billingRisk(...args));}
   async billingCustomer(...args){return rpcResult(()=>this.accounts.billingCustomer(...args));}
@@ -97,6 +99,7 @@ export default {
       if(url.pathname==='/api/plans'&&request.method==='GET')return json({plans:PLANS,ready:billingConfig(env).ready,freeCredits:FREE_MONTHLY_CREDITS,freeInterval:'month',taxCollection:false});
       if(url.pathname==='/stripe/webhook')return await billingWebhook(request,env);
       if(url.pathname.startsWith('/auth/'))return await authRoute(request,env);
+      if(url.pathname==='/api/internal/activation'&&request.method==='POST')return await activationReport(request,env);
       if(url.pathname.startsWith('/api/keys')||url.pathname.startsWith('/api/jobs')||url.pathname==='/api/usage'||url.pathname.startsWith('/api/billing/')||url.pathname==='/api/session'||url.pathname==='/mcp'||url.pathname.startsWith('/v2/')){
         return await customerGateway(request,env);
       }
