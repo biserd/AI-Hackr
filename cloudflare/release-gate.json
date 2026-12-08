@@ -52,7 +52,7 @@
     "checkedAt": "2026-11-11T01:28:01.774Z",
     "livemode": false,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
+    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
     "stagingVersion": "d9efc81b-9269-466c-bca6-4bb94ea2910e",
     "checks": {
       "checkout": {
@@ -185,9 +185,9 @@
     "evidenceMode": "inherited"
   },
   "site": {
-    "checkedAt": "2026-12-06T22:46:36.513Z",
+    "checkedAt": "2026-12-08T14:06:11.161Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
+    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -412,7 +412,7 @@
   "oauth": {
     "checkedAt": "2026-11-13T00:22:10.586Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
+    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -466,9 +466,9 @@
     "evidenceMode": "inherited"
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-06T22:46:36.511Z",
+    "checkedAt": "2026-12-08T14:06:11.143Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
+    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
     "passed": true,
     "checks": {
       "discovery": {
@@ -515,7 +515,7 @@
     "passed": true,
     "checkedAt": "2026-11-11T01:28:01.774Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
+    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
     "stagingVersion": "d9efc81b-9269-466c-bca6-4bb94ea2910e",
     "authenticatedCustomerSession": true,
     "privateCustomerScrape": true,
@@ -614,9 +614,9 @@
     "evidenceMode": "inherited"
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
+  "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
   "portalVerified": true,
-  "stagingVersion": "c5ddb8a1-ed2f-45c6-9ce0-8428810b37fd",
+  "stagingVersion": "87ec91a3-ebec-4cf8-aa0d-88bfa92be18b",
   "mcpGuideDiscoveryVerification": {
     "checkedAt": "2026-11-13T14:04:36.972Z",
     "priorSourceDigest": "ad07a3e1915aaa293c1518cd19189e7470184ba493bb81f9074e5df4c0ab2f72",
@@ -668,5 +668,20 @@
       "excludedAccountsUnitTest": true
     },
     "evidenceBasis": "The new operator-only route reads existing finalized credit transactions. The customer scrape, ledger settlement, billing, and signed-in OAuth implementations are unchanged. Staging site, public OAuth and MCP discovery, and the operator route were checked against this version. Inherited evidence keeps its original observed source digest."
+  },
+  "markdownRagEvaluationVerification": {
+    "checkedAt": "2026-12-08T14:06:41.985Z",
+    "passed": true,
+    "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
+    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
+    "stagingVersion": "87ec91a3-ebec-4cf8-aa0d-88bfa92be18b",
+    "checks": {
+      "staticMarkdownFixture": true,
+      "javascriptMarkdownFixture": true,
+      "sourceAndObservationMetadata": true,
+      "stagedArticleAndModifiedDate": true,
+      "titleAndAnchorPreserved": true
+    },
+    "evidenceBasis": "The Markdown tutorial expanded its evaluation section using two verified staging responses. Staging site parity and public OAuth and MCP checks ran on this version. Runtime and billing code are unchanged and their inherited reports retain the original observation digests."
   }
 }
