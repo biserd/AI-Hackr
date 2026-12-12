@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AIHackr • Growth and capacity</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#1a2b24;font:16px/1.5 system-ui,sans-serif}main{width:min(1160px,94%);margin:32px auto}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.045em;margin:6px 0}h2{margin:32px 0 14px;font-size:23px;letter-spacing:-.025em}p{color:#475e52}header{border-bottom:1px solid #bdcbc1}header b{color:#a83a0d;letter-spacing:.06em;font-size:14px}section,fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:12px}article,.table,fieldset{background:white;border:1px solid #d9ded3;border-radius:10px;padding:17px}article strong{font-size:29px;display:block;letter-spacing:-.035em}small{font-size:14px;color:#4e6658}input{font:inherit;width:100%;border:1px solid #acbcaf;border-radius:5px;padding:8px;margin-top:6px}label{font-size:14px}table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}.table{overflow:auto}th,td{border-bottom:1px solid #d9ded3;padding:11px;white-space:nowrap}.negative{color:#b42c15;font-weight:650}summary{cursor:pointer;margin:12px 0}.note{border-left:4px solid #cf4e17;padding:8px 16px;background:#ffefe2;color:#66330c}#state{font-size:14px}fieldset{margin:0;min-width:0}output{display:block;margin:1em 0;font-weight:600}td:first-child{font-weight:600}
+</style></head><body><main><header><b>AIHACKR / INTERNAL ONLY</b><h1>Developer growth &amp; capacity</h1><p id="state"></p></header>
+<h2>Acquisition and activation</h2><section id="summary"></section><p id="source"></p>
+<div id="search-panel" hidden><h2>Where developers find AIHackr</h2><div class="table" id="search-rows"></div><p id="search-insight"></p></div>
+<h2>Integration and retention</h2><section id="signals"></section>
+<h2>Revenue and capacity</h2><section id="money"></section><p id="alert" class="note"></p>
+<details><summary>Open the breakdown by landing page and referral source</summary><div id="traffic" class="table"></div></details>
+<h2>Observed browser cost</h2><div class="table" id="costs"></div><p>Last 30 UTC dates. Browser cost uses measured milliseconds including failed attempts at the marginal paid rate. Coverage must be complete. Excludes pooled allowances, inference and other services.</p>
+<h2>Monthly scenario</h2><p>Editable assumptions in USD. These estimates are independent of the account snapshot. A browser attempt includes failed starts. Use per-attempt allocations for shared services and include all fixed costs only once.</p>
+<fieldset id="inputs" aria-label="Scenario inputs"></fieldset><output id="unit"></output><div class="table" id="model"></div>
+<p>Assumes the same usage fraction for each plan, paid credits plus 1,200 free credits, one domestic card payment a month, 3.6% combined processing and subscription fees plus $0.30. Uses the full marginal browser rate before included hours. Other costs are scenario assumptions. A positive estimate does not establish an observed margin.</p>
+<h2>Measured operating costs</h2><p>Enter a reconciled 30-day allocation in USD for each category, including failed attempts. Enter zero only when verified. Inputs stay in this tab.</p>
+<fieldset id="actual" aria-label="Measured costs"></fieldset><output id="observed"></output>
+<details><summary>Metric definitions and missing data</summary><p>A dash means unavailable. First scrape counts use positive customer settlements excluding staff and review accounts. New channel and retention measurements start with instrumentation. Visit counts are page loads, including repeat visits. First operations, API key and MCP milestones count accounts. Retention uses exact days after first success among mature cohorts. Active developers have a successful settlement. Usage windows include today. MRR is the sum of active monthly list prices. Churn requires opening subscribers and losses from that same cohort. LTV requires longer billing history.</p></details>
+</main><script>
+const data=/*PRIVATE*/{},t=data.totals||{},g=data.google||{},b=data.baseline||{},cap=data.capacity||{};
+const $=s=>document.getElementById(s),num=v=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:2}),usd=v=>v==null?'—':'$'+v.toFixed(2);
+const percent=(a,n)=>a!=null&&n?num(a*100/n)+'%':'—', val=k=>t[k]??(data.totals?0:null);
+const mrr=t.mrrCents!=null?t.mrrCents/100:b.mrr??(data.totals?0:null);
+function cards(id,rows){for(const [label,value,description]of rows){
+    if(!data.totals&&['—','— / —'].includes(value))continue;
+    const el=document.createElement('article');for(const [tag,txt]of [['span',label],['strong',value],['small',description]]){const part=document.createElement(tag);part.textContent=txt;el.append(part); }$(id).append(el);}}
+function table(id,head,rows){
+  const tab=document.createElement('table');
+  for(const [i,row]of [head,...rows].entries()){
+    const tr=tab.insertRow();
+    for(const value of row){const cell=document.createElement(i?'td':'th');cell.textContent=value;if(String(value).includes('$-'))cell.className='negative';tr.append(cell);}
+  }$(id).replaceChildren(tab);
+}
+$('state').textContent=(data.origin||'Offline scenario')+'  ·  '+(data.asOf?new Date(data.asOf).toISOString().slice(0,16).replace('T',' ')+' UTC':'No operator snapshot loaded');
+if(g.rows?.length){
+  $('search-panel').hidden=false;
+  table('search-rows',['Search Console · Web','Impressions','Clicks','Avg position'],g.rows.map(([name,n,c,p])=>[name,num(n),num(c),num(p)]));
+  $('search-insight').textContent=g.insight;
+}
+const traffic={},events={};
+for(const [key,values]of Object.entries(data.traffic||{})){
+  const event=key.split(':').at(-1);
+  for(const [path,n]of Object.entries(values)){
+    const row=traffic[path]??={};row[event]=(row[event]||0)+n;events[event]=(events[event]||0)+n;
+  }
+}
+table('traffic',['Page and channel','Visits','Demos','Signup intent','Tool runs','Downloads'],Object.entries(traffic).sort((a,b)=>(b[1].visit||0)-(a[1].visit||0)).map(([path,v])=>[path,...['visit','demo_success','signup_intent','tool_success','workflow'].map(k=>v[k]||0)]));
+cards('summary',[['Google impressions',num(g.impressions),'Previous window '+num(g.previousImpressions)],['Clicks and CTR',num(g.clicks)+' · '+percent(g.clicks,g.impressions),'Mean position '+num(g.position)],['First scrapes',num(b.last28),'28 complete days'],['Last week',num(b.week),'Previous week '+num(b.previousWeek)],['Page loads',num(events.visit),'30 UTC dates'],['Demo completions',num(events.demo_success),'Of '+num(events.demo_start)+' interactions'],['Registrations',num(val('newAccounts')),'30 UTC dates'],['Signup proxy',percent(t.newAccounts,events.visit),'Registrations per page load¹'],['First success',percent(val('activated'),val('observedRegistrations')),'Since instrumentation'],['Within 60 seconds',percent(val('withinMinute'),val('observedRegistrations')),'Since instrumentation'],['Median seconds',num(data.medianActivationSeconds),'From registration to success']]);
+$('source').textContent=(g.range?'Search Console web, '+g.range+'. ':'')+(data.note||'Aggregate signals cannot attribute a specific subscription to a visit.');
+cards('signals',[['Active users',num(val('wau'))+' / '+num(val('mau')),'7 and 30 days'],['Active MCP users',num(val('mcpActive')),'30 days'],['Repeat API users',num(val('repeatRest')),'30 days'],['First REST / MCP',num(val('rest'))+' / '+num(val('mcp')),'Since instrumentation'],['Key creators',num(val('key')),'Since instrumentation'],['Success rate',percent(val('success30'),val('attempts30')),'Settled operations'],...[7,30].map(d=>['Day '+d+' retention',percent(val('retained'+d),val('eligible'+d)),num(val('eligible'+d))+' eligible users'])]);
+cards('money',[['MRR',usd(mrr),'Monthly list prices'],['Paid conversion',percent(val('paidCohort'),val('observedRegistrations')),'Observed signup cohort'],['Revenue per active',usd(t.mau&&mrr!=null?mrr/t.mau:null),'MRR / 30-day active'],['Churn',percent(b.lostFromOpening,b.openingSubscribers),'Opening cohort'],['Realized LTV',usd(b.realizedLtv),'Closed cohorts only'],['Upgrades / cancels',num(val('upgrade30'))+' / '+num(val('canceled30')),'30 days'],['Paid credits granted',num(val('grantUnits30')),'30 days'],['Daily reserved',percent(cap.pages,cap.limit),num(cap.pages)+' of '+num(cap.limit)+' attempted pages'],['Remaining',num(cap.pages!=null?Math.max(0,cap.limit-cap.pages):null),'Today, shared']]);
+$('alert').textContent=cap.pages==null?'No live capacity snapshot. A 1,000-page daily ceiling allows at most 30,000 attempted pages in 30 days.':cap.pages>=cap.limit*.8?'Capacity alert. Defer large jobs and check provider errors.':'Below the 80% reservation alert threshold.';
+table('costs',['Operation','Attempts','Successes','Measured','Seconds','Browser cost / success'],['scrape','map','extract','crawl'].map(op=>{
+  const n=t[op+'Attempts30'],ok=t[op+'30'],ms=t[op+'Ms30'],measured=t[op+'Measured30'];
+  return [op,num(n),num(ok),percent(measured,n),num(ms==null?null:ms/1000),n&&ok&&n===measured?'$'+(ms/3600000*.09/ok).toFixed(6):'—'];
+}));
+if(!data.totals){
+  for(const id of ['signals','costs']){
+    const el=$(id);
+    el.previousElementSibling.hidden=true;
+    if(id==='costs')el.nextElementSibling.hidden=true;
+    el.hidden=true;
+  }
+  $('traffic').parentElement.hidden=true;
+  $('alert').textContent+=' A single Scale customer at full usage would require 70.7% of that capacity before failed requests.';
+}
+const fields=[['use','Allowance used %',100],['mix','Credits on Extract %',0],['seconds','Seconds per attempt',5],['failure','Failed attempts %',10],['ai','Inference per attempt',.001],['worker','Worker per attempt',.00001],['db','Database per attempt',.00001],['storage','Storage per attempt',.00001],['queue','Queue per attempt',0],['fixed','Auth and overhead / user',.05]];
+const actual=['Browser','Inference','Workers','Database','Storage','Queues','Authentication','Stripe','Other'];
+function inputs(id,arr){for(const [key,title,value]of arr){const label=document.createElement('label');label.textContent=title;const el=document.createElement('input');el.id=key;el.type='number';el.step='any';el.min=0;el.max=key==='failure'?99:['use','mix'].includes(key)?100:1e7;el.value=value;el.oninput=calc;label.append(el);$(id).append(label);}}
+inputs('inputs',fields);inputs('actual',actual.map(k=>[k,k,'']));
+function calc(){
+  const cost=actual.map(k=>$(k).valueAsNumber);
+  const amount=cost.reduce((a,b)=>a+b,0);
+  $('observed').textContent=actual.every(k=>$(k).value&&$(k).validity.valid)?'Total '+usd(amount)+' · Per active customer '+usd(t.mau?amount/t.mau:null)+' · MRR less costs '+usd(mrr!=null?mrr-amount:null):'Cost reconciliation incomplete.';
+  if(fields.some(([k])=>!$(k).value||!$(k).validity.valid)){$('unit').textContent='Check inputs. Failure rate must be below 100%.';$('model').replaceChildren();return;}
+  const a=Object.fromEntries(fields.map(([k])=>[k,$(k).valueAsNumber])),survive=1-a.failure/100;
+  const base=a.seconds*.09/3600+a.worker+a.db+a.storage+a.queue;
+  $('unit').textContent='Estimated cost per successful read $'+(base/survive).toFixed(6)+' · Extract $'+((base+a.ai)/survive).toFixed(6)+' before fixed costs.';
+  table('model',['Plan','Monthly revenue','Attempts','Infrastructure','Payment fees','Contribution','Margin','Daily capacity²'],[['Free',0,1200],['Starter',7,4200],['Builder',15,8700],['Scale',29,21200]].map(([name,price,credits])=>{
+    const uses=credits*a.use/100,extract=uses*a.mix/500,attempts=(uses*(1-a.mix/100)+extract)/survive;
+    const c=attempts*base+extract*a.ai/survive+a.fixed,fees=price?price*.036+.30:0,net=price-fees-c;
+    return [name,usd(price),num(Math.ceil(attempts)),usd(c),usd(fees),usd(net),percent(net,price),percent(attempts,30000)];
+  }));
+}calc();
+</script><p style="margin:18px auto;width:min(1160px,94%);font-size:14px">¹ This ratio includes non-web signups and repeat page loads. It is not a user conversion rate. ² One account’s share of 1,000 daily attempts spread evenly over 30 days.</p></body></html>

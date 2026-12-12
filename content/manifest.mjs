@@ -1,5 +1,9 @@
 export const published='2026-11-09';
+import {discovery} from './catalog.mjs';
 export const docs=[
+  ['reference','Interactive API reference','Explore the six AIHackr REST operations, inspect schemas and run live requests with your session or copy a Python, JavaScript or cURL example.','API reference'],
+  ['sdks','Python and TypeScript SDKs','Review the preview clients, authentication, bounded retries and crawl pagination before choosing a package or plain HTTP for your project.','Libraries'],
+  ['versions','API versions and changelog','Follow the AIHackr v2 web data contract, check compatibility and plan upgrades for your REST integration and remote MCP client.','Libraries'],
   ['quickstart','Quickstart','Scrape your first public webpage with AIHackr. Sign in, create an API key and call the web scraping API with JavaScript, Python or cURL.','Start here'],
   ['authentication','Accounts and API keys','Learn how AIHackr email sign-in, private workspaces and revocable API keys work. Keep credentials on your server and track credit usage.','Start here'],
   ['scrape','Scrape API','Convert a public webpage to Markdown, HTML or links with the AIHackr Scrape API. Includes request examples, response fields and browser options.','API reference'],
@@ -12,7 +16,7 @@ export const docs=[
   ['migration','A Firecrawl alternative for public web scraping','Compare AIHackr and Firecrawl for public-page Markdown and bounded crawls. Check cost, supported REST routes and a one-page migration example.','Integrations','Firecrawl Alternative for Public Web Scraping'],
 ].map(([slug,title,description,category,seoTitle])=>({path:'/docs/'+slug,title,description,category,kind:'docs',seoTitle}));
 export const posts=[
-  ['website-to-markdown-api','Turn a website into Markdown with an API','Convert a public URL to Markdown with the AIHackr API. Run a cURL example, keep the source URL, and learn when to use a bounded crawl.','Web scraping','7 min','Website to Markdown API: A cURL Tutorial','2026-12-08'],
+  ['website-to-markdown-api','Turn a website into Markdown with an API','Convert a public URL to Markdown with the AIHackr API. Run a cURL example, keep the source URL, and learn when to use a bounded crawl.','Web scraping','7 min','Website to Markdown API: A cURL Tutorial','2026-12-12'],
   ['scrape-vs-crawl-vs-map','Scrape vs. crawl vs. map: choose the right request','Understand when to scrape one page, map its links or crawl a bounded section of a website, with AIHackr examples and usage considerations.','Engineering','6 min'],
   ['web-data-for-rag','Build a source-aware web data pipeline for RAG','Plan a web-to-RAG workflow with bounded crawling, retained source metadata, chunking, validation and a refresh strategy.','AI workflows','8 min',undefined,'2026-12-03'],
   ['structured-data-extraction','Extract JSON from webpages without losing context','Use prompts and JSON schemas to turn public page content into structured data. Learn how to validate missing values and retain source context.','Tutorial','7 min'],
@@ -36,4 +40,4 @@ export const policies=[
   ['/cookies','Cookie policy','Learn about AIHackr essential authentication cookies, browser features, hosted payment pages and the current optional tracking setup.'],
   ['/support','Customer support','Get help with AIHackr jobs, credits, subscriptions, invoices, account access and privacy requests through the existing operator support contact.'],
 ].map(([path,title,description])=>({path,title,description,kind:'policy'}));
-export const pages=[...hubs,...docs,...posts,...landings,...policies];
+export const pages=[...hubs,...docs,...posts,...landings,...policies,...discovery];

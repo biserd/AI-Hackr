@@ -1,0 +1,32 @@
+{
+  "name": "@aihackr/client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AIHackr web data client for Node.js",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.mts",
+      "import": "./index.mjs"
+    }
+  },
+  "types": "./index.d.mts",
+  "files": [
+    "index.mjs",
+    "index.d.mts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/biserd/AI-Hackr.git",
+    "directory": "sdk/javascript"
+  }
+}

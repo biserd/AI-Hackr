@@ -1,3 +1,5 @@
+import {AsyncLocalStorage} from 'node:async_hooks';
+export const channelContext=new AsyncLocalStorage();
 import robotsParser from 'robots-parser';
 import {directoryCall} from './accounts.mjs';
 import {digest} from './accounts.mjs';
@@ -29,7 +31,7 @@ export class BrowserService {
       budget.pages += pages; rate.requests++;
       await txn.put({ budget, rate });
     });
-    if(this.env.ACCOUNT_DIRECTORY&&pages)await directoryCall(this.env,'reserve',pages,null);
+    if(this.env.ACCOUNT_DIRECTORY&&pages&&!this.env.CUSTOMER_ID)await directoryCall(this.env,'reserve',pages,null);
   }
   async begin(operation,payload,units){
     const id=operationContext.getStore()??crypto.randomUUID(),fingerprint=await digest(JSON.stringify({operation,payload}));
@@ -47,25 +49,27 @@ export class BrowserService {
       reject('REQUEST_IN_PROGRESS','This request is already running. Check job history before retrying.',409);
     }
     await this.storage.setAlarm(Date.now()+15000);
-    try{await this.reserve(operation==='crawl'?units:1);if(this.env.CUSTOMER_ID)await directoryCall(this.env,'creditReserve',this.env.CUSTOMER_ID,id,units,{operation,url:payload.url});}
+    try{
+      if((this.openUntil??0)>Date.now())reject('ENGINE_UNAVAILABLE','Browser temporarily unavailable. Retry in one minute.',503);
+      await this.reserve(operation==='crawl'?units:1);if(this.env.CUSTOMER_ID)await directoryCall(this.env,'creditReserve',this.env.CUSTOMER_ID,id,units,{operation,url:payload.url,channel:channelContext.getStore()??'unknown'});}
     catch(error){await this.failOperation(id,error);throw error;}
     return {id};
   }
   async finishCredits(op){
-    if(op.customerId&&!op.settled){await directoryCall(this.env,'creditSettle',op.customerId,op.id,op.charged??0);op.settled=true;await this.storage.put('operation:'+op.id,op);}
+    if(op.customerId&&!op.settled){await directoryCall(this.env,'creditSettle',op.customerId,op.id,op.charged??0,op.browserMs??null);op.settled=true;await this.storage.put('operation:'+op.id,op);}
     await this.storage.delete('pending:'+op.id);
   }
-  async completeOperation(id,result,charged){
+  async completeOperation(id,result,charged,browserMs){
     const encoded=JSON.stringify(result),chunks=Math.ceil(encoded.length/16000);
     for(let i=0;i<chunks;i++)await this.storage.put(`output:${id}:${i}`,encoded.slice(i*16000,(i+1)*16000));
-    const op=await this.storage.get('operation:'+id);Object.assign(op,{status:'completed',charged,chunks,finishedAt:Date.now()});await this.storage.put('operation:'+id,op);
+    const op=await this.storage.get('operation:'+id);Object.assign(op,{status:'completed',charged,chunks,browserMs:browserMs??null,finishedAt:Date.now()});await this.storage.put('operation:'+id,op);
     await this.storage.put('expiry:'+String(op.expiresAt).padStart(13,'0')+':'+id,id);
     await this.finishCredits(op);
     return result;
   }
-  async failOperation(id,error){
+  async failOperation(id,error,browserMs){
     const op=await this.storage.get('operation:'+id);if(!op||op.status==='completed')return;
-    Object.assign(op,{status:'failed',charged:0,error:error?.code??'ENGINE_UNAVAILABLE',finishedAt:Date.now()});
+    Object.assign(op,{status:'failed',charged:0,browserMs:browserMs??null,error:error?.code??'ENGINE_UNAVAILABLE',finishedAt:Date.now()});
     await this.storage.put('operation:'+id,op);
     try{await this.finishCredits(op);}catch(e){if(e.code==='NOT_FOUND'){op.settled=true;await this.storage.put('operation:'+id,op);await this.storage.delete('pending:'+id);}else throw e;}
   }
@@ -77,7 +81,23 @@ export class BrowserService {
     return {items,next:entries.length>50?entries[49][0].slice(8):null};
   }
   async result(id){if(!/^[a-f0-9-]{36}$|^[a-f0-9]{64}$/.test(id))reject('NOT_FOUND','Unknown job.',404);const op=await this.storage.get('operation:'+id);if(!op||op.expiresAt<=Date.now())reject('NOT_FOUND','Unknown or expired result.',404);if(op.operation==='crawl')return this.getCrawl(id);if(op.status!=='completed')reject('RESULT_PENDING','Result is not available.',409);return {job:op.id,operation:op.operation,url:op.url,credits:op.charged,result:await this.readOutput(id)};}
-  async provider(action, method = 'POST', body, query = '') {
+  async provider(action, method = 'POST', body, query = '', usage) {
+    try{
+      const data=await this.requestProvider(action,method,body,query,usage);
+      this.outages=0;
+      return data;
+    }catch(error){
+      if(error.status===429||error.status>=500||!error.status){
+        this.outages=(this.outages??0)+1;
+        if(this.outages>=3){
+          this.openUntil=Date.now()+60000;
+          console.warn('AIHACKR_BROWSER_DEGRADED',error.status??503);
+        }
+      }
+      throw error;
+    }
+  }
+  async requestProvider(action, method, body, query, usage) {
     let response;
     const isCrawl = action === 'crawl' || action.startsWith('crawl/');
     if (!isCrawl && this.env.BROWSER?.quickAction && !query) {
@@ -89,6 +109,8 @@ export class BrowserService {
         body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(55000), redirect: 'manual',
       });
     }
+    const reported=response.headers?.get('X-Browser-Ms-Used');
+    if(usage&&reported!=null&&reported.trim()!==''&&Number.isFinite(Number(reported))&&Number(reported)>=0)usage.ms=Number(reported);
     if (response.status >= 300 && response.status < 400) reject('ENGINE_UNAVAILABLE','Browser Run redirected an authenticated request; the redirect was refused.',503);
     const text = await boundedText(response, 2 * 1024 * 1024);
     let data; try { data = JSON.parse(text); } catch { reject('ENGINE_UNAVAILABLE', 'Browser Run returned an invalid response.', 503); }
@@ -144,13 +166,14 @@ export class BrowserService {
     const units=action==='json'?5:1,operation=operationName??(action==='json'?'extract':action==='links'?'map':'scrape');
     const started=await this.begin(operation,payload,units);if(started.cached)return started.cached;
     let result;
-    try{result = await this.provider(action, 'POST', payload);
+    const usage={};
+    try{result = await this.provider(action, 'POST', payload,'',usage);
     const final = result.meta?.finalUrl ?? url.href;
     await this.validateUrl(final);
     if (result.meta?.status >= 400) reject('TARGET_ERROR', `Target returned HTTP ${result.meta.status}.`, 422);
     if(result.result==null||result.result==='')reject('EMPTY_RESULT','The page returned no usable result.',422);
-    }catch(error){await this.failOperation(started.id,error);throw error;}
-    return this.completeOperation(started.id,result,units);
+    }catch(error){await this.failOperation(started.id,error,usage.ms);throw error;}
+    return this.completeOperation(started.id,result,units,usage.ms);
   }
   async createCrawl(body) {
     if (this.creatingCrawl) reject('RATE_LIMITED','Another crawl submission is in progress. Retry after it returns.',429);
@@ -220,7 +243,8 @@ export class BrowserService {
       if (!job.cached) return this.crawlEnvelope(job,records.map(record=>this.compactRecord(record)),null);
     }
     const op=await this.storage.get('operation:'+id);
-    if(op){Object.assign(op,{status:'completed',charged:job.charged??0,expiresAt:job.expiresAt,finishedAt:job.retainedAt,providerStatus:job.status});await this.storage.put('operation:'+id,op);await this.finishCredits(op);}
+    if(op){Object.assign(op,{status:'completed',charged:job.charged??0,browserMs:Number.isFinite(job.browserSecondsUsed)?job.browserSecondsUsed*1000:null,expiresAt:job.expiresAt,finishedAt:job.retainedAt,providerStatus:job.status});await this.storage.put('operation:'+id,op);await this.finishCredits(op);}
+    await this.storage.delete('retries:'+id);
     await this.storage.delete('active-crawl:'+id);await this.storage.put('jobexpiry:'+String(job.expiresAt).padStart(13,'0')+':'+id,id);
     const records=[]; for(let i=offset;i<Math.min(offset+10,job.recordCount);i++) records.push(await this.readRecord(id,i));
     return this.crawlEnvelope(job,records,offset+10<job.recordCount?offset+10:null);
@@ -250,8 +274,15 @@ export class BrowserService {
   async cleanup() {
     await this.indexJobs();
     const jobs=await this.storage.list({prefix:'active-crawl:',limit:100});
-    let pending=false;
-    for(const [,id] of jobs){const job=await this.storage.get('job:'+id);if(job&&job.expiresAt>Date.now()){pending=true;try{await this.getCrawl(job.id);}catch{/* Transient failures keep the hold; a later alarm retries. */}}}
+    let pending=false,backoff=0;
+    for(const [,id] of jobs){const job=await this.storage.get('job:'+id);if(job&&job.expiresAt>Date.now()){pending=true;try{
+      await this.getCrawl(job.id);
+      await this.storage.delete('retries:'+id);
+    }catch{
+      const retries=Math.min(5,1+(await this.storage.get('retries:'+id)??0));
+      await this.storage.put('retries:'+id,retries);
+      backoff=Math.max(backoff,retries);
+    }}}
     const operations=await this.storage.list({prefix:'pending:',limit:100});
     for(const [,id]of operations){const op=await this.storage.get('operation:'+id);if(!op){await this.storage.delete('pending:'+id);continue;}
       if(op.status==='running'&&op.createdAt<Date.now()-120000)await this.failOperation(op.id,{code:'INTERRUPTED'});
@@ -259,7 +290,7 @@ export class BrowserService {
       if(op.status==='running')pending=true;
     }
     for(const [key,id]of await this.storage.list({prefix:'expiry:',limit:100})){const op=await this.storage.get('operation:'+id);if(op?.expiresAt>Date.now())break;if(op?.chunks){for(let i=0;i<op.chunks;i++)await this.storage.delete(`output:${id}:${i}`);delete op.chunks;await this.storage.put('operation:'+id,op);}await this.storage.delete(key);}
-    for(const [key,id]of await this.storage.list({prefix:'jobexpiry:',limit:100})){if(Number(key.split(':')[1])>Date.now())break;const job=await this.storage.get('job:'+id);if(job?.expiresAt<=Date.now()){if(!job.cached)await this.failOperation(job.id,{code:'RESULT_EXPIRED'});await this.storage.delete('job:'+id);await this.storage.delete('active-crawl:'+id);for(let i=0;i<job.recordCount;i++)await this.deleteRecord(job.id,i);}await this.storage.delete(key);}
-    await this.storage.setAlarm(Date.now()+(pending?15000:3600000));
+    for(const [key,id]of await this.storage.list({prefix:'jobexpiry:',limit:100})){if(Number(key.split(':')[1])>Date.now())break;const job=await this.storage.get('job:'+id);if(job?.expiresAt<=Date.now()){if(!job.cached)await this.failOperation(job.id,{code:'RESULT_EXPIRED'});await this.storage.delete('job:'+id);await this.storage.delete('active-crawl:'+id);await this.storage.delete('retries:'+id);for(let i=0;i<job.recordCount;i++)await this.deleteRecord(job.id,i);}await this.storage.delete(key);}
+    await this.storage.setAlarm(Date.now()+(pending?15000*2**backoff:3600000));
   }
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {pages,posts} from '../../content/manifest.mjs';
+import {pages,posts,docs} from '../../content/manifest.mjs';
 import {sourceDigest} from '../scripts/source-digest.mjs';
 const origin=process.env.AIHACKR_ORIGIN??'https://aihackr-browser-run-stage.biser-d.workers.dev',production=origin==='https://aihackr.com',directory=new URL('../../dist/public/',import.meta.url);
 assert(['https://aihackr.com','https://aihackr-browser-run-stage.biser-d.workers.dev'].includes(origin));
@@ -19,7 +19,7 @@ const absent=await get('/blog/not-a-real-article');assert.equal(absent.status,40
 const robots=await get('/robots.txt'),rules=await robots.text();assert.equal(robots.status,200);if(production){assert(rules.includes('Sitemap: https://aihackr.com/sitemap.xml'));assert(!/^Disallow: \/$/m.test(rules));}else assert(/^Disallow: \/$/m.test(rules));
 const sitemap=await get('/sitemap.xml');assert.equal(sitemap.status,200);assert.match(sitemap.headers.get('content-type'),/xml/);assert((await sitemap.text()).includes('<loc>https://aihackr.com/blog</loc>'));
 const rss=await get('/rss.xml');assert.equal(rss.status,200);assert.match(rss.headers.get('content-type'),/application\/rss\+xml/);assert.equal([...(await rss.text()).matchAll(/<item>/g)].length,posts.length);
-const search=await get('/docs-search.json');assert.equal(search.status,200);assert.equal((await search.json()).length,10);report.checks.discoveryFeedsAndSearch={passed:true};
+const search=await get('/docs-search.json');assert.equal(search.status,200);assert.equal((await search.json()).length,docs.length);report.checks.discoveryFeedsAndSearch={passed:true};
 for(const path of ['/assets/aihackr-mark.svg','/assets/aihackr-wordmark.svg','/assets/social-card.png','/marketing.css','/content.mjs']){const response=await get(path);assert.equal(response.status,200,path);const actual=Buffer.from(await response.arrayBuffer()),expected=await readFile(new URL('.'+path,directory));if(/\.(md|css|mjs|svg)$/.test(path))assert.equal(actual.toString('utf8').replaceAll('\r\n','\n'),expected.toString('utf8').replaceAll('\r\n','\n'),path);else assert.deepEqual(actual,expected,path);}
 report.checks.brandAssets={passed:true};
 assert.equal((await get('/api/session')).status,401);assert.equal((await get('/api/keys')).status,401);assert.equal((await get('/api/capabilities')).headers.get('x-robots-tag'),'noindex');report.checks.privateRoutes={passed:true};

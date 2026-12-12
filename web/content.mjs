@@ -1,3 +1,5 @@
+// Let keyboard users scroll long samples, including those in collapsed details.
+for(const pre of document.querySelectorAll('.sample pre,#sdk-example'))pre.tabIndex=0;
 document.querySelectorAll('.sample').forEach(sample=>{const button=sample.querySelector('.copy-code');if(!button||!navigator.clipboard)return;button.hidden=false;button.onclick=async()=>{try{await navigator.clipboard.writeText(sample.querySelector('code').textContent);button.textContent='Copied';setTimeout(()=>{button.textContent='Copy';},1800);}catch{button.textContent='Select the code to copy';}};});
 const input=document.getElementById('docs-search');
 if(input){

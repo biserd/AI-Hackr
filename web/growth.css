@@ -1,0 +1,61 @@
+/* Acquisition pages share the existing palette and controls. */
+:root{--orange:#bd3e10;--ink:#17241f;--line:#dadfd7;--muted:#515f55}
+body{color:var(--ink)}
+.button.primary,button.primary{background:#bf400e;border-color:#bf400e;color:white}
+.button.primary:hover{background:#a33409}
+.site-header{min-height:78px;max-width:1440px}
+.launch{max-width:1390px;margin:auto;padding:clamp(50px,7vw,110px) 5% 70px;display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+.launch h1{font-size:clamp(44px,4.7vw,74px);letter-spacing:-.057em;line-height:1.04;margin:23px 0}
+.launch h1 span{color:#bd3e10}
+.launch p{color:var(--muted);font-size:clamp(18px,1.35vw,21px);line-height:1.56;max-width:51ch}
+.launch .eyebrow,.growth-eyebrow{font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.065em;color:#486051}
+.launch .hero-actions{justify-content:flex-start;margin:30px 0 12px;flex-wrap:wrap;gap:18px;display:flex;align-items:center}
+.launch small,.lab small{color:var(--muted);font-size:15px}
+.lab,.demo{min-width:0;background:white;border-radius:14px;border:1px solid #ccd4cb;overflow:hidden;box-shadow:0 15px 42px -28px #142d2399}
+.demo{position:relative;padding:19px;align-self:center}
+.demo-bar,.switches,.lab-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.demo-bar{justify-content:space-between;margin:0 0 16px;font:600 13px ui-monospace,monospace}
+.demo-bar span{display:flex;align-items:center;gap:8px;color:#536658;font-weight:500}
+.demo-bar span:before{content:"";height:8px;width:8px;background:#447855;border-radius:50%}
+.demo form{display:flex;gap:8px}
+.demo input,.lab input,.lab select,.lab textarea{background:#fafbf8;color:var(--ink);border:1px solid #bbc6ba;border-radius:7px;min-width:0;padding:12px;width:100%}
+.demo input{font:16px ui-monospace,monospace}
+.demo button,.switches button,.lab button{font-size:15px}
+.demo .switches{gap:2px;margin:16px 0 8px}
+.switches button,.demo-copy{padding:8px 10px;color:#47574e;background:transparent;border:0;border-radius:6px}
+.switches [aria-pressed=true]{background:#fce9df;color:#a3330a;font-weight:650}
+.demo-copy{margin-left:auto;text-decoration:underline}
+.demo pre,.lab pre{font:15px/1.64 ui-monospace,Consolas,monospace;background:#182923;color:#e8f1e6;border-radius:9px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:400px;margin:0}
+.demo pre{height:228px}
+.demo pre::first-line{color:#ffad79;font-weight:bold}
+.launch .demo p{font-size:15px;margin:12px 0 0}
+.demo a,.lab a,.launch .text-link,.path-links a{text-decoration:underline;text-underline-offset:4px}
+.path-links{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 34px;padding:23px 5%;border-block:1px solid var(--line);font-size:16px;background:#f1f4ee}
+.lab{padding:clamp(14px,3vw,26px);margin:20px 0}
+.lab textarea{font:15px/1.5 ui-monospace,monospace;resize:vertical}
+.lab label{display:block;margin:8px 0}
+.lab-actions{margin:12px 0}
+.lab [role=status]{font-size:16px}
+.lab .sidenote{font-size:15px;margin:12px 0}
+.lab output{display:block}
+.lab .button{min-height:42px}
+.lab button:disabled{opacity:.7}
+.lab a{display:inline}
+.growth-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:18px;margin:28px 0}
+.growth-index a{display:block;padding:22px;border:1px solid var(--line);background:#fff;border-radius:9px;text-decoration:none;color:var(--ink)}
+.growth-index p{font-size:16px;margin:9px 0 0;color:var(--muted)}
+.growth-index a:hover{border-color:var(--orange)}
+.growth-index strong{color:var(--orange)}
+#operation-cost{font-size:15px;color:#415045}
+.article-content,.hub-content,.content-shell,.sample{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1010px){.launch{grid-template-columns:minmax(0,1fr);max-width:780px;gap:34px;padding:40px 5%}.launch h1{font-size:clamp(40px,7vw,62px)}.site-header>nav{width:100%;order:3;flex-wrap:wrap}}
+@media(max-width:600px){.launch .hero-actions{gap:12px}.launch .text-link{font-size:15px}.demo{padding:12px}.demo .switches button{padding:9px 6px;font-size:14px}.demo input{font-size:14px;padding:9px}.demo form .button{padding:8px 12px}.demo pre{font-size:14px;padding:15px}.site-header>nav{justify-content:flex-start;gap:12px 16px}.site-header .brand{font-size:22px}.site-header .header-actions{gap:7px}.site-header .header-actions button{font-size:14px}.site-header{padding:12px 4%}.demo-bar{font-size:12px}.path-links{justify-content:flex-start}.lab .button{white-space:normal}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+.docnav h2,.tabs button small,.target-field>span,input::placeholder,.output-heading small,.code-card button{color:#54634f}
+.lab input[type=checkbox]{width:auto}
+#operation-cost{flex:1}
+
+.code-note,.code-card>div{color:#45583c}
+.demo button[type=submit]{white-space:nowrap}
+@media(max-width:600px){.launch{padding-top:24px;gap:20px}.launch small{display:block}.launch .hero-actions{margin-top:18px}.launch h1{margin:14px 0}.demo pre{height:196px}.demo input{font-size:16px}}

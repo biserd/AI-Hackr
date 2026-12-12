@@ -6,7 +6,7 @@ const entryKey = /^ledger:([a-f0-9-]{36}):[0-9]{13}:[a-f0-9-]{36}$/;
 const cursorKey = /^ledger:[a-f0-9-]{36}(?:;|:[0-9]{13}:[a-f0-9-]{36})$/;
 const pageSize = 128;
 
-function emailIdentity(email) {
+export function emailIdentity(email) {
   const [local, domain] = email.trim().toLowerCase().split('@');
   if (domain !== 'gmail.com' && domain !== 'googlemail.com') return email.trim().toLowerCase();
   return local.split('+')[0].replaceAll('.', '') + '@gmail.com';
