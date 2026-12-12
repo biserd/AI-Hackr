@@ -1,3 +1,4 @@
+import {note} from './growth.mjs';
 import {ServiceError,bearer,boundedJson,credentialMatches,json,onlyKeys,reject} from './policy.mjs';
 import {CreditLedger} from './credits.mjs';
 import {POLICY_VERSION} from './policies.mjs';
@@ -49,7 +50,7 @@ export class AccountService {
       if(!user){
         await this.throttle(txn,'signup:ip:'+item.ipId,3,86400000);await this.throttle(txn,'signup:global',50,86400000);
         user={id:crypto.randomUUID(),email:item.email,createdAt:now,trialReserved:0,trialLimit:this.credits.monthlyFreeCredits?0:20};userId=user.id;
-        await txn.put('email:'+item.emailId,userId);await txn.put('user:'+userId,user);
+        await note(txn,userId,'registered',now);await txn.put('email:'+item.emailId,userId);await txn.put('user:'+userId,user);
       }
       await txn.delete('challenge:'+id);
       await txn.put('session:'+sessionId,{userId,expiresAt:now+SESSION_TTL});
@@ -95,7 +96,7 @@ export class AccountService {
     await this.storage.transaction(async txn=>{
       if((await txn.list({prefix:'keymeta:'+userId+':'})).size>=5)reject('LIMIT_EXCEEDED','You can have up to five active API keys.');
       const item={id,name:name.trim(),suffix:token.slice(-4),createdAt:this.now(),hash};
-      await txn.put('keymeta:'+userId+':'+id,item);await txn.put('key:'+hash,{userId});
+      await note(txn,userId,'key',this.now());await txn.put('keymeta:'+userId+':'+id,item);await txn.put('key:'+hash,{userId});
     });
     return {id,key:token};
   }
@@ -105,18 +106,34 @@ export class AccountService {
     return {success:true};
   }
   async reserve(pages,userId){
+    return this.storage.transaction(tx=>this.admit(tx,pages,userId));
+  }
+  async admit(tx,pages,userId){
     if(!Number.isInteger(pages)||pages<0||pages>100)reject('INVALID_INPUT','Invalid reservation.');
     if(!pages)return;
-    await this.storage.transaction(async txn=>{
-      const day=new Date(this.now()).toISOString().slice(0,10);let budget=await txn.get('global:budget');if(!budget||budget.day!==day)budget={day,pages:0};
-      if(budget.pages+pages>this.globalLimit)reject('DAILY_LIMIT','AIHackr has reached its daily service allowance. Please try again tomorrow.',429);
-      budget.pages+=pages;await txn.put('global:budget',budget);
-    });
+    const day=new Date(this.now()).toISOString().slice(0,10);
+    let budget=await tx.get('global:budget');
+    if(budget?.day!==day)budget={day,pages:0};
+    if(budget.pages+pages>this.globalLimit)reject('DAILY_LIMIT','AIHackr has reached its daily service allowance. Please try again tomorrow.',429);
+    if(userId){
+      const key='rate:burst:'+userId;
+      let burst=await tx.get(key);
+      if(!burst||burst.expiresAt<=this.now())burst={pages:0,expiresAt:this.now()+300000};
+      if(burst.pages+pages>200)reject('RATE_LIMITED','Workspace burst limit reached. Wait five minutes or reduce crawl size.',429);
+      burst.pages+=pages;await tx.put(key,burst);
+    }
+    const before=budget.pages;
+    budget.pages+=pages;
+    for(const percent of [80,95,100]){
+      const threshold=this.globalLimit*percent/100;
+      if(before<threshold&&budget.pages>=threshold)console.warn('AIHACKR_CAPACITY',day,percent);
+    }
+    await tx.put('global:budget',budget);
   }
   async creditSummary(userId){return this.credits.summary(userId);}
   async recordBillingConsent(userId,version){if(version!==POLICY_VERSION)reject('INVALID_INPUT','Unknown policy version.');if(!await this.storage.get('user:'+userId))reject('AUTH_REQUIRED','Unknown account.',401);const consent={version,acceptedAt:this.now(),purpose:'subscription_checkout'};await this.storage.put('billing-consent:'+userId,consent);return consent;}
-  async creditReserve(userId,id,units,details){return this.credits.reserve(userId,id,units,details);}
-  async creditSettle(userId,id,units){return this.credits.settle(userId,id,units);}
+  async creditReserve(userId,id,units,details){return this.credits.reserve(userId,id,units,details,tx=>this.admit(tx,details?.operation==='crawl'?units:1,userId));}
+  async creditSettle(userId,id,units,browserMs){return this.credits.settle(userId,id,units,browserMs);}
   async creditGrant(userId,grant){return this.credits.grant(userId,grant);}
   async creditEntries(userId,cursor){return this.credits.entries(userId,cursor);}
   async creditDaily(userId){return this.credits.daily(userId);}
@@ -147,7 +164,7 @@ export class AccountService {
   }
   async checkoutPending(userId,attemptId,session){return this.storage.transaction(async tx=>{const key='checkout:'+userId,attempt=await tx.get(key);if(attemptId){if(attempt?.id!==attemptId)reject('BILLING_CONFLICT','Checkout attempt changed. Refresh the dashboard.',409);if(session===null){await tx.delete(key);return null;}attempt.session=session;await tx.put(key,attempt);}return attempt??null;});}
   async cleanup(){
-    for(const prefix of ['challenge:','session:','rate:','sent:','signup:']){let start;for(;;){const entries=await this.storage.list({prefix,...(start?{startAfter:start}:{}),limit:500});for(const[key,value]of entries)if(value.expiresAt<=this.now())await this.storage.delete(key);if(entries.size<500)break;start=[...entries.keys()].at(-1);}}
+    for(const prefix of ['traffic:','challenge:','session:','rate:','sent:','signup:']){let start;for(;;){const entries=await this.storage.list({prefix,...(start?{startAfter:start}:{}),limit:500});for(const[key,value]of entries)if(value.expiresAt<=this.now())await this.storage.delete(key);if(entries.size<500)break;start=[...entries.keys()].at(-1);}}
     await this.storage.setAlarm(this.now()+3600000);
   }
 }

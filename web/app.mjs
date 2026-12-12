@@ -93,12 +93,12 @@ $('request-form').onsubmit = async event => {
     }
     $('result-meta').textContent = 'Cloudflare Browser Run · ' + ((performance.now() - start) / 1000).toFixed(1) + 's · ' + (state.response.status ?? 'completed');
   } catch (error) { if(epoch===state.accountEpoch){$('error-banner').textContent = error.message; $('error-banner').hidden = false; $('result-meta').textContent = 'Request did not complete';} }
-  finally { if(epoch===state.accountEpoch){state.busy = false; updateRun(); updateJobActions(); await refreshAccount(false);} }
+  finally { if(epoch===state.accountEpoch){state.busy = false; updateRun(); updateJobActions(); await refreshAccount(false); showCost();} }
 };
 async function initialize() {
   try {
     const [caps, health] = await Promise.all([fetch('/api/capabilities').then(r => r.json()), fetch('/health/ready').then(r => r.json())]);
-    state.cap = caps; state.ready = health.ready; document.querySelector('[data-operation=search]').disabled = !caps.available.search;
+    state.cap = caps; state.ready = health.ready;
     $('engine-status').classList.toggle('ready', health.ready);
     $('engine-status').replaceChildren(Object.assign(document.createElement('span'), { className: 'dot' }), document.createTextNode(health.ready ? 'Cloudflare engine ready' : 'Engine unavailable'));
   } catch { $('engine-status').textContent = 'Engine unavailable'; }
@@ -120,4 +120,17 @@ $('cancel-job').onclick = () => jobAction('/v2/crawl/' + encodeURIComponent(stat
 $('next-page').onclick = () => { if (state.next?.startsWith('/v2/crawl/')) jobAction(state.next); };
 initialize();
 
-try{const {plans}=await(await fetch('/api/plans')).json();const target=document.getElementById('public-plans');target.replaceChildren();for(const plan of plans){const card=document.createElement('article');card.className='plan-card'+(plan.recommended?' recommended':'');const title=document.createElement('h3'),price=document.createElement('div'),credits=document.createElement('p'),description=document.createElement('p'),link=document.createElement('a');title.textContent=plan.name;price.className='plan-price';price.textContent='$'+plan.amount/100+' / month';credits.textContent=plan.credits.toLocaleString()+' credits per month';description.textContent=plan.description;link.className='button '+(plan.recommended?'primary':'');link.href='/dashboard#billing';link.textContent='Choose '+plan.name+' →';card.append(title,price,credits,description,link);target.append(card);}}catch{document.getElementById('public-plans').textContent='See your dashboard for current plans.';}
+function showCost(){
+  const cost=state.operation==='extract'?5:state.operation==='crawl'?Number($('page-limit').value):1;
+  const available=account.session?.usage?.available;
+  const label=state.operation==='crawl'?'Reserve up to '+cost+' credits. Pay 1 per retained page.':cost+' credit'+(cost===1?'':'s')+' on success.';
+  const notice=$('operation-cost');
+  notice.textContent=label+(available==null?'':' '+available.toLocaleString()+' left. ');
+  if(available!=null&&available<cost){
+    const link=document.createElement('a');link.href='/dashboard#billing';link.textContent='Review allowance and plans →';notice.append(link);
+  }
+}
+$('page-limit').addEventListener('input',showCost);
+document.querySelectorAll('[data-operation]').forEach(button=>button.addEventListener('click',showCost));
+window.addEventListener('aihackr-account',showCost);
+showCost();

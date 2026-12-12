@@ -1,3 +1,4 @@
+import {note} from './growth.mjs';
 import {OAuthAuthorizationServer,AuthorizationError,CimdFetchError,OAuthError} from '@cloudflare/workers-oauth-provider';
 import {cookie,SESSION_COOKIE,sameOrigin,digest} from './accounts.mjs';
 import {boundedText,errorResponse,json,reject} from './policy.mjs';
@@ -53,6 +54,7 @@ export class OAuthService {
       const grants=await this.api.listUserGrants(user.id,{limit:50});if(grants.items.filter(g=>!g.expiresAt||g.expiresAt>Date.now()/1000).length>=20)reject('LIMIT_EXCEEDED','Disconnect an application before adding another.');
       const approved=await this.api.approveConsent(request,handle,{scope}),details=await this.api.describeConsent(approved.request);
       ({redirectTo}=await this.api.completeAuthorization({request:approved.request,userId:user.id,metadata:{name:details.clientName.slice(0,100),domain:details.clientDomain??null,redirectHost:details.redirectHost},scope,props:{userId:user.id,clientOrigin:new URL(approved.request.redirectUri).origin}}));headers=approved.headers;
+      await this.storage.transaction(tx=>note(tx,user.id,'mcpConnected',Date.now())).catch(()=>console.warn('MCP_METRIC_UNAVAILABLE'));
     }
     await this.storage.delete(key);for(const [key,value]of Object.entries(safeHeaders))headers.set(key,value);
     if(request.headers.get('accept')?.includes('application/json')){headers.delete('Location');headers.set('Content-Type','application/json');return new Response(JSON.stringify({redirectTo}),{headers});}

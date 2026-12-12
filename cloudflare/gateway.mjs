@@ -6,7 +6,7 @@ export function capabilities(env) {
   return {release:'cloudflare-browser-run-0.7.0',engine:engineName,api:'/v2',mcp:'/mcp',
     available:{scrape:true,browser:true,crawl:Boolean(env.CLOUDFLARE_BROWSER_TOKEN),map:true,extract:true,search:false,batchScrape:false,oauth:true,checkout:billingConfig(env).ready,signup:true,emailSignIn:true,customerApiKeys:true},
     access:'Email sign-in; private customer workspaces, 1,200 free credits each month and monthly paid plans. Shared credit accounting for REST and MCP.',
-    limits:{crawlPages:100,crawlDepth:5,activeCrawls:2,dailyPageAllowance:Number(env.DAILY_PAGE_LIMIT??1000),retentionDays:7},
+    limits:{workspaceBurstPages:200,workspaceBurstSeconds:300,crawlPages:100,crawlDepth:5,activeCrawls:2,dailyPageAllowance:Number(env.DAILY_PAGE_LIMIT??1000),retentionDays:7},
     compatibility:'Documented Firecrawl-shaped REST subset; engine and MCP tools are Cloudflare Browser Run, not Firecrawl.',
     source:'https://github.com/biserd/AI-Hackr',
     upstream:{repository:'cloudflare/mcp-server-cloudflare',commit:'a21972e219289337731a066befb5c66886b9ce7b',toolSourceModified:false},

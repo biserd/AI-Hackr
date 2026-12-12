@@ -6,7 +6,7 @@ import {sourceDigest} from './source-digest.mjs';
 const out=new URL('../../dist/public/',import.meta.url),origin='https://aihackr.com';
 const catalogue=[{path:'/'},...pages],html=new Map(),titles=new Set(),descriptions=new Set(),report={checkedAt:new Date().toISOString(),sourceDigest:await sourceDigest(),passed:false,pages:[],limitations:['Static/source validation does not establish search-engine indexing, rankings, Core Web Vitals or a fresh visual browser review.']};
 for(const item of catalogue)html.set(item.path,await readFile(new URL(item.path==='/'?'index.html':'.'+item.path+'.html',out),'utf8'));
-const files=new Set(['/style.css','/marketing.css','/app.mjs','/account.mjs','/content.mjs','/dashboard','/docs-search.json','/robots.txt','/sitemap.xml','/rss.xml','/assets/aihackr-mark.svg','/assets/aihackr-wordmark.svg','/assets/social-card.png','/api/capabilities']);
+const files=new Set(['/style.css','/marketing.css','/growth.css','/growth.mjs','/lab.mjs','/openapi.json','/app.mjs','/account.mjs','/content.mjs','/dashboard','/docs-search.json','/robots.txt','/sitemap.xml','/rss.xml','/assets/aihackr-mark.svg','/assets/aihackr-wordmark.svg','/assets/social-card.png','/api/capabilities']);
 const connections=await readFile(new URL('connections.html',out),'utf8');
 assert.match(connections,/<meta name="robots" content="noindex">/);
 files.add('/connections');
@@ -28,6 +28,16 @@ for(const item of catalogue){
   if(item.kind==='post'){const blog=graph.find(x=>x['@type']==='BlogPosting');assert(blog?.author&&blog?.datePublished&&blog?.mainEntityOfPage);const article=text.match(/<article class="article-content">([\s\S]*?)<\/article>/)[1],words=article.replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length;assert(words>=500,'Substantive article: '+item.path+' '+words);}
   report.pages.push({path:item.path,title,description,canonical:origin+item.path,internalLinksVerified:true,structuredDataVerified:true});
 }
+// Require each published URL to be reachable by following server-rendered links.
+const reachable=new Set(['/']);
+for(const path of reachable){
+  for(const [,href] of html.get(path).matchAll(/<a\b[^>]*href="([^"]+)"/g)){
+    const url=new URL(href,origin+path);
+    if(url.origin===origin&&html.has(url.pathname))reachable.add(url.pathname);
+  }
+}
+assert.deepEqual([...html.keys()].filter(path=>!reachable.has(path)),[],'Orphaned public pages');
+report.reachable=reachable.size;
 const sitemap=await readFile(new URL('sitemap.xml',out),'utf8');for(const item of catalogue)assert(sitemap.includes('<loc>'+origin+item.path+'</loc>'));
 assert.equal([...sitemap.matchAll(/<loc>/g)].length,catalogue.length);
 const rss=await readFile(new URL('rss.xml',out),'utf8');for(const post of posts)assert(rss.includes('<link>'+origin+post.path+'</link>'));assert.equal([...rss.matchAll(/<item>/g)].length,posts.length);

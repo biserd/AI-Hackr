@@ -1,3 +1,4 @@
+import {experiments} from './growth.mjs';
 import {account,call,refreshAccount,openSignIn} from './account.mjs';
 const $=id=>document.getElementById(id),n=value=>Number(value??0).toLocaleString(),date=value=>value?new Date(value).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'—';
 let jobsCursor=null,usageCursor=null,busy=false;
@@ -9,8 +10,17 @@ $('dashboard-sign-in').onclick=()=>openSignIn('signin');
 async function action(button,fn){button.disabled=true;$('dashboard-error').hidden=true;try{await fn();}catch(error){message(error);}finally{button.disabled=false;}}
 function renderSession(){const s=account.session;$('dashboard-locked').hidden=Boolean(s);$('dashboard-shell').hidden=!s;if(!s)return;
   const u=s.usage,hasSubscription=Boolean(u.billing?.subscription&&!['canceled','incomplete_expired'].includes(u.billing.status)),plan=hasSubscription?u.billing.plan:u.available==null?'Operator':'Free';$('credits-available').textContent=u.available==null?'Operator':n(u.available);$('credits-held').textContent=n(u.held);$('credits-used').textContent=n(u.used);$('plan-label').textContent=plan;$('billing-plan').textContent=plan+' plan';
+  $('account-guidance').hidden=u.available==null||location.hash!==''&&location.hash!=='#overview';
+  $('opt-tips').checked=Boolean(u.tipsEnabled);
+  $('grant-summary').textContent=n(u.freeAvailable)+' free credits and '+n(u.paidAvailable)+' paid credits available. Monthly subscriptions renew automatically until canceled. Manage renewal in Billing.';
+  let reason='';
+  if(u.available===0&&!u.billing?.hold)reason=u.held?'Some credits are reserved for work in progress.':'Your allowance is used up. Wait for renewal or add capacity.';
+  else if(u.freeUsed>=1200*experiments.remindAt)reason='You have used '+n(u.freeUsed)+' of 1,200 free credits.';
+  else if(!hasSubscription&&u.successfulOperations>=5)reason='Running regular jobs? Estimate how many credits your next month needs.';
+  $('growth-note').hidden=!reason||hasSubscription;
+  $('plan-guidance').textContent=experiments.contextual?reason:'Monthly plans add credits to your free allowance.';
   const freeReset=u.freeRenewsAt?new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',timeZone:'UTC'}).format(u.freeRenewsAt):null;
-  $('credit-cycle').textContent=hasSubscription&&u.billing?.periodEnd?`Paid period ends ${date(u.billing.periodEnd)}`:freeReset?`Free credits reset ${freeReset} (UTC)`:'Account credits';
+  $('credit-cycle').textContent=hasSubscription&&u.billing?.periodEnd?`Paid period ends ${date(u.billing.periodEnd)} · Free credits reset ${freeReset} (UTC)`:freeReset?`Free credits reset ${freeReset} (UTC)`:'Account credits';
   $('billing-state').textContent=u.billing?.hold?'Billing needs review. New jobs are paused.':hasSubscription&&u.billing?.periodEnd?`${u.billing.status} · ${u.billing.cancelAtPeriodEnd?'Cancels':'Renews'} ${date(u.billing.periodEnd)}`:'No active subscription. No payment method required.';
   if(hasSubscription&&u.billing.monthlyAmount!=null)$('billing-plan').textContent=`${plan} · $${u.billing.monthlyAmount/100}/month · ${n(u.billing.monthlyCredits)} paid credits`;
   $('billing-manage').hidden=!u.billing?.subscription;$('billing-review').hidden=!u.billing?.hold;
@@ -37,3 +47,18 @@ await refresh();
 
 if(new URLSearchParams(location.search).get('checkout')==='success'&&account.session){try{await call('/api/billing/refresh',{});await refresh();}catch(error){message(error);}}
 setInterval(()=>{if(!document.hidden&&account.session?.usage?.held>0)refresh();},15000);
+
+$('opt-tips').onchange=async e=>{
+  const input=e.target;input.disabled=true;
+  try{const result=await call('/api/preferences',{enabled:input.checked});
+    account.session.usage.tipsEnabled=result.enabled;
+    $('tip-status').textContent=result.enabled?'Preference saved. Uncheck to unsubscribe.':'Unsubscribed from optional emails.';
+  }catch{input.checked=!input.checked;$('tip-status').textContent='Could not save. Please retry.';}
+  finally{input.disabled=false;}
+};
+$('setup-language').onchange=e=>{
+  const name=e.target.value;
+  $('setup-link').href=name==='MCP'?'/docs/mcp':name==='n8n'?'/integrations/n8n':'/docs/reference#'+name.toLowerCase();
+  $('setup-link').textContent='Open '+name+' setup →';
+  $('recurring-cost').hidden=name!=='n8n';
+};

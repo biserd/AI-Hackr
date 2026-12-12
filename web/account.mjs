@@ -48,3 +48,8 @@ $('close-keys').onclick=()=>$('keys-dialog').close();$('keys-dialog').addEventLi
 $('create-key-form').onsubmit=async event=>{event.preventDefault();$('create-key').disabled=true;$('key-error').textContent='';try{const result=await call('/api/keys',{name:$('key-name').value.trim()});$('new-key').value=result.key;$('created-key').hidden=false;$('key-name').value='';$('copy-key').textContent='Copy key';await renderKeys();}catch(error){$('key-error').textContent=error.message;}finally{$('create-key').disabled=false;}};
 $('copy-key').onclick=async()=>{try{await navigator.clipboard.writeText($('new-key').value);$('copy-key').textContent='Copied';}catch{$('new-key').select();$('key-error').textContent='Select and copy the key above.';}};
 await refreshAccount(false);
+
+if(location.hash==='#signup'&&$('demo')){
+  if(account.session)$('workspace').scrollIntoView();
+  else openSignIn();
+}

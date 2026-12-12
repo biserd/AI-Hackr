@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "aihackr-client"
+version = "0.1.0"
+description = "AIHackr web data API client"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+readme = "README.md"
+dependencies = []
+classifiers = ["Private :: Do Not Upload"]
+[project.urls]
+Source = "https://github.com/biserd/AI-Hackr"
+[tool.setuptools]
+packages = ["aihackr"]
+[tool.setuptools.package-data]
+aihackr = ["py.typed"]

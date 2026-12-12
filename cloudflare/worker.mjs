@@ -1,3 +1,5 @@
+import {aggregate,countSignal,growthReport,preference,publicSignal} from './growth.mjs';
+import {channelContext} from './browser-service.mjs';
 import {publicSite} from './public-site.mjs';
 import {DurableObject,WorkerEntrypoint} from 'cloudflare:workers';
 import {BrowserService,engineName} from './browser-service.mjs';
@@ -34,7 +36,8 @@ export class BrowserWorkspace extends DurableObject {
     try{const service=this.serviceFor(identity);let id;
       const key=request.headers.get('Idempotency-Key');
       if(key){if(!/^[A-Za-z0-9_-]{16,128}$/.test(key))reject('INVALID_INPUT','Use an idempotency key of 16–128 letters, digits, underscores or hyphens.');id=await digest(key);}
-      return await operationContext.run(id,()=>routeGateway(request,this.env,service,{authenticated:true,mcp:req=>handleMcp(req,this.env,this.ctx,service,identity)}));}
+      const channel=new URL(request.url).pathname==='/mcp'?'mcp':identity.kind==='key'?'rest':'playground';
+      return await channelContext.run(channel,()=>operationContext.run(id,()=>routeGateway(request,this.env,service,{authenticated:true,mcp:req=>handleMcp(req,this.env,this.ctx,service,identity)})));}
     finally{this.active--;}
   }
   async alarm(){await (this.service??new BrowserService(this.env,this.ctx.storage)).cleanup();}
@@ -57,6 +60,9 @@ export class AccountDirectory extends DurableObject {
   async creditGrant(...args){return rpcResult(()=>this.accounts.creditGrant(...args));}
   async creditEntries(...args){return rpcResult(()=>this.accounts.creditEntries(...args));}
   async creditDaily(...args){return rpcResult(()=>this.accounts.creditDaily(...args));}
+  async signal(event,ip){return rpcResult(()=>countSignal(this.accounts,event,ip));}
+  async preference(id,enabled){return rpcResult(()=>preference(this.ctx.storage,id,enabled));}
+  async growth(filters){return rpcResult(()=>aggregate(this.accounts,filters));}
   async firstScrapes(filters){return rpcResult(()=>firstScrapes(this.ctx.storage,filters));}
   async billingUpdate(...args){return rpcResult(()=>this.accounts.billingUpdate(...args));}
   async billingRisk(...args){return rpcResult(()=>this.accounts.billingRisk(...args));}
@@ -99,8 +105,10 @@ export default {
       if(url.pathname==='/api/plans'&&request.method==='GET')return json({plans:PLANS,ready:billingConfig(env).ready,freeCredits:FREE_MONTHLY_CREDITS,freeInterval:'month',taxCollection:false});
       if(url.pathname==='/stripe/webhook')return await billingWebhook(request,env);
       if(url.pathname.startsWith('/auth/'))return await authRoute(request,env);
+      if(url.pathname==='/api/internal/growth'&&request.method==='POST')return await growthReport(request,env);
+      if(url.pathname==='/api/signal'&&request.method==='POST')return await publicSignal(request,env);
       if(url.pathname==='/api/internal/activation'&&request.method==='POST')return await activationReport(request,env);
-      if(url.pathname.startsWith('/api/keys')||url.pathname.startsWith('/api/jobs')||url.pathname==='/api/usage'||url.pathname.startsWith('/api/billing/')||url.pathname==='/api/session'||url.pathname==='/mcp'||url.pathname.startsWith('/v2/')){
+      if(url.pathname==='/api/preferences'||url.pathname.startsWith('/api/keys')||url.pathname.startsWith('/api/jobs')||url.pathname==='/api/usage'||url.pathname.startsWith('/api/billing/')||url.pathname==='/api/session'||url.pathname==='/mcp'||url.pathname.startsWith('/v2/')){
         return await customerGateway(request,env);
       }
       const page=await publicSite(request,env);if(page)return page;
