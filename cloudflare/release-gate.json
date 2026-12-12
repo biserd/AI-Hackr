@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-13T00:15:11.810Z",
+  "checkedAt": "2026-12-12T17:28:07.476Z",
   "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
   "engine": "cloudflare-browser-run",
   "checks": {
@@ -29,7 +29,6 @@
     }
   },
   "passed": true,
-  "retainedCrawlId": "2e0a59fb-db73-45f0-8344-4c628a094776",
   "paginationPages": 12,
   "cancellationVerified": true,
   "mcpCrawlLifecycleVerified": true,
@@ -44,155 +43,74 @@
     "cancel_crawl",
     "get_account"
   ],
-  "customerAccountGuardsVerifiedAt": "2026-11-13T00:15:52.159Z",
+  "customerAccountGuardsVerifiedAt": "2026-12-12T17:28:56.358Z",
   "persistenceAcrossWorkerRedeploy": true,
-  "redeployVerifiedAt": "2026-11-13T00:23:14.059Z",
+  "redeployVerifiedAt": "2026-12-12T17:38:28.628Z",
   "billing": {
+    "checkedAt": "2026-12-12T17:38:26.799Z",
     "passed": true,
-    "checkedAt": "2026-11-11T01:28:01.774Z",
-    "livemode": false,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
-    "stagingVersion": "d9efc81b-9269-466c-bca6-4bb94ea2910e",
+    "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+    "livemode": false,
     "checks": {
       "checkout": {
         "passed": true,
-        "interactive": true,
         "plan": "starter",
-        "amount": 700,
-        "currency": "usd",
-        "quantity": 1,
-        "explicitPolicyAcceptance": true,
-        "consentRequiredBeforeRedirect": true,
-        "taxCollection": false
+        "monthlyUSD": 7,
+        "declinedPaymentNoGrant": true,
+        "hostedSandbox": true
       },
       "paidInvoice": {
         "passed": true,
-        "invoice": "in_1UaPOy2OxvOkZCMOOfUoYKVo",
-        "event": "evt_1UaPP02OxvOkZCMOG9ORejfQ",
-        "availableBefore": 6209,
-        "availableAfter": 9209,
-        "creditsGranted": 3000
-      },
-      "duplicateEvents": {
-        "passed": true,
-        "reconciledFromDashboard": true,
-        "availableAfter": 9209,
-        "activeSubscriptionPreserved": true
-      },
-      "portal": {
-        "passed": true,
-        "starterMonthlyAmount": 700,
-        "paidInvoiceVisible": true,
-        "managedViaStripe": true
-      },
-      "creditSettlement": {
-        "passed": true,
-        "operation": "scrape",
-        "charged": 1,
-        "availableBefore": 9209,
-        "availableAfter": 9208,
-        "heldAfter": 0
+        "units": 3000,
+        "observedBeforeRefresh": true
       },
       "webhookSignature": {
         "passed": true,
-        "tamperedStatus": 400,
-        "stripePendingWebhookDeliveries": 0
+        "invalidRejected": 400,
+        "hostedSandboxGrant": true
+      },
+      "duplicateEvents": {
+        "passed": true,
+        "paidInvoiceReconciliations": 2,
+        "grantsForInvoice": 1,
+        "method": "Signed Checkout and invoice events plus twice reconciling the same paid invoice. No manual resend from Stripe."
+      },
+      "portal": {
+        "passed": true,
+        "paidInvoices": true,
+        "planChanges": true,
+        "cancellationControl": true,
+        "paidProratedUpgradeUSD": 8,
+        "adjustmentCredits": 4500,
+        "testRenewalCancelled": true,
+        "renewalIndicator": "Stripe confirmed no charges scheduled. Existing dashboard renewal flag stayed active after refresh."
+      },
+      "creditSettlement": {
+        "passed": true,
+        "scrapeWithRetry": 1,
+        "extract": 5,
+        "crawlReserved": 4,
+        "crawlCharged": 2,
+        "backgroundSettlement": true,
+        "cancelledReserved": 3,
+        "cancelledReturned": 3,
+        "failedCrawlCharged": 0,
+        "heldAfter": 0,
+        "dailyUsageDelta": 8,
+        "limitations": "Depth zero returned provider HTTP 400 on both existing production and staging. Depth one and cancellation verified."
       }
-    },
-    "note": "The staged checkout used a Stripe test card. The original and current price mappings remain available for invoice processing. Only the live catalog bindings differ from the tested staging catalog.",
-    "evidenceBasis": "The code changes are limited to MCP routing and authorization. Prior Stripe sandbox and responsive portal evidence is retained. Current-source staging checks verified the signed-in dashboard, credit settlement, billing readiness, and rejection of an invalid webhook signature.",
-    "originalSandboxEvidence": {
-      "sourceDigest": "48d16e16043719f2abcf34a461ad6260be64be62c2f06daa80d8e9d19a05fc47",
-      "checkedAt": "2026-11-11T00:41:48.327Z",
-      "checks": {
-        "checkout": {
-          "passed": true,
-          "interactive": true,
-          "plan": "starter",
-          "amount": 700,
-          "currency": "usd",
-          "quantity": 1,
-          "explicitPolicyAcceptance": true,
-          "consentRequiredBeforeRedirect": true,
-          "taxCollection": false
-        },
-        "paidInvoice": {
-          "passed": true,
-          "invoice": "in_1UaPOy2OxvOkZCMOOfUoYKVo",
-          "event": "evt_1UaPP02OxvOkZCMOG9ORejfQ",
-          "availableBefore": 6209,
-          "availableAfter": 9209,
-          "creditsGranted": 3000
-        },
-        "duplicateEvents": {
-          "passed": true,
-          "reconciledFromDashboard": true,
-          "availableAfter": 9209,
-          "activeSubscriptionPreserved": true
-        },
-        "portal": {
-          "passed": true,
-          "starterMonthlyAmount": 700,
-          "paidInvoiceVisible": true,
-          "managedViaStripe": true
-        },
-        "creditSettlement": {
-          "passed": true,
-          "operation": "scrape",
-          "charged": 1,
-          "availableBefore": 9209,
-          "availableAfter": 9208,
-          "heldAfter": 0
-        },
-        "webhookSignature": {
-          "passed": true,
-          "tamperedStatus": 400,
-          "stripePendingWebhookDeliveries": 0
-        }
-      }
-    },
-    "verifiedRuntimeFiles": {
-      "cloudflare/billing.mjs": "0fb29bd965554524647b9d790e8c0d0e8fee0c47e4e33355f69efdac0f2eae58",
-      "cloudflare/credits.mjs": "8a8eab720a7e1d4bb80c1e94eb0b552ede7fce5c8aac7bf8937ea431118079bf",
-      "cloudflare/plans.mjs": "5883a5a548539df9279e30d18dc13a1de10b7e81f16b06ecef2bab130c05a6fa",
-      "cloudflare/operations.mjs": "be850a0ac28ec636ae8803ce3f493387589ed84bffec5646dd00cbcf8fe883f3",
-      "cloudflare/policies.mjs": "99255d900eac88b4ec0d8442ad882a88d20a99cf2d7de386c2abcf2f39d66640",
-      "cloudflare/browser-service.mjs": "05434e8ed44b6ac2eb34189554cc9c3a0106129d54790fdbf36f8794688edc93"
-    },
-    "currentOAuthCreditSettlement": {
-      "passed": true,
-      "availableBefore": 1199,
-      "availableAfter": 1198,
-      "charged": 1,
-      "heldAfter": 0
-    },
-    "observedSourceDigest": "26a2d0eac1edd8955e738ceb28652e2dfc8822978a225966989c80fa93581543",
-    "verificationOnlyChange": "cloudflare/scripts/verify-site.mjs",
-    "adjacentStagingChecks": {
-      "heldCredits": 0,
-      "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-      "plans": 3,
-      "billingReady": true,
-      "taxCollection": false,
-      "checkedAt": "2026-11-13T00:23:01.0397966Z",
-      "livemode": false,
-      "sourceDigest": "ad07a3e1915aaa293c1518cd19189e7470184ba493bb81f9074e5df4c0ab2f72",
-      "authenticatedReviewerSession": true,
-      "passed": true,
-      "invalidWebhookStatus": 400
-    },
-    "evidenceMode": "inherited"
+    }
   },
   "site": {
-    "checkedAt": "2026-12-08T14:06:11.161Z",
+    "checkedAt": "2026-12-12T17:38:32.842Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
+    "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
         "passed": true,
-        "count": 28
+        "count": 57
       },
       "redirectsAnd404": {
         "passed": true
@@ -234,6 +152,27 @@
       },
       {
         "path": "/use-cases",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/docs/reference",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/docs/sdks",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/docs/versions",
         "status": 200,
         "deployedSourceMatches": true,
         "canonical": true,
@@ -406,13 +345,195 @@
         "deployedSourceMatches": true,
         "canonical": true,
         "structuredDataCsp": true
+      },
+      {
+        "path": "/tools",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/compare",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/integrations",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/tools/website-to-markdown",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/tools/website-to-text",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/tools/html-to-markdown",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/tools/extract-website-links",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/tools/website-to-json",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/tools/website-metadata-extractor",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/tools/open-graph-checker",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/tools/sitemap-explorer",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/tools/web-scraping-cost-calculator",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/tools/api-response-viewer",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/compare/firecrawl",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/compare/jina-reader",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/compare/apify",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/compare/scrapingbee",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/compare/browserless",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/integrations/chatgpt",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/integrations/claude",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/integrations/codex",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/integrations/cursor",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/integrations/n8n",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/integrations/langchain",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/integrations/llamaindex",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
+      },
+      {
+        "path": "/integrations/cloudflare",
+        "status": 200,
+        "deployedSourceMatches": true,
+        "canonical": true,
+        "structuredDataCsp": true
       }
     ]
   },
   "oauth": {
-    "checkedAt": "2026-11-13T00:22:10.586Z",
+    "checkedAt": "2026-12-12T17:28:26.176Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
+    "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -436,8 +557,8 @@
       },
       "customerCreditSettlement": {
         "passed": true,
-        "availableBefore": 1196,
-        "availableAfter": 1195,
+        "availableBefore": 1200,
+        "availableAfter": 1199,
         "charged": 1,
         "heldAfter": 0
       },
@@ -460,15 +581,12 @@
         "passed": true
       }
     },
-    "accountFingerprint": "1e5ca11420126c9ba3d472aab6352401ec95c4ba372fe85c3b54124548c6e2c9",
-    "redeployVersion": "c922e91e-cd6a-41ea-bf43-03a2e2781bd8",
-    "observedSourceDigest": "ad07a3e1915aaa293c1518cd19189e7470184ba493bb81f9074e5df4c0ab2f72",
-    "evidenceMode": "inherited"
+    "redeployVersion": "fd0f678f-7d75-4f5a-996d-01edd35d0cf6"
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-08T14:06:11.143Z",
+    "checkedAt": "2026-12-12T17:38:29.061Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
+    "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
     "passed": true,
     "checks": {
       "discovery": {
@@ -512,176 +630,55 @@
     }
   },
   "customerPortal": {
+    "checkedAt": "2026-12-12T17:38:27.016Z",
     "passed": true,
-    "checkedAt": "2026-11-11T01:28:01.774Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
-    "stagingVersion": "d9efc81b-9269-466c-bca6-4bb94ea2910e",
-    "authenticatedCustomerSession": true,
-    "privateCustomerScrape": true,
-    "credits": {
-      "passed": true,
-      "availableBefore": 1199,
-      "availableAfter": 1198,
-      "charged": 1,
-      "heldAfter": 0
-    },
-    "ownerVerification": {
-      "checkedAt": "2026-11-11T01:20:08.710Z",
-      "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-      "sourceDigest": "2499a46e9285aac624ff6d93a9373d3caff14d3d11dcbf0d6441f73766ac7a48",
-      "passed": true,
-      "checks": {
-        "authorizationCodeAndPkce": {
-          "passed": true,
-          "accessTokenSeconds": 900,
-          "refreshIssued": true
-        },
-        "mcpToolDiscovery": {
-          "passed": true,
-          "toolCount": 9
-        },
-        "linkedAccountProfile": {
-          "passed": true
-        },
-        "scopeEnforcement": {
-          "passed": true
-        },
-        "realBrowserInCustomerWorkspace": {
-          "passed": true,
-          "successfulPageCalls": 1
-        },
-        "tokenPersistenceAcrossWorkerRedeploy": {
-          "passed": true
-        },
-        "refreshCannotEscalateScope": {
-          "passed": true
-        },
-        "audienceBinding": {
-          "passed": true
-        },
-        "refreshRotation": {
-          "passed": true
-        },
-        "downscopedTokenEnforcement": {
-          "passed": true
-        },
-        "immediateRevocation": {
-          "passed": true
-        }
+    "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+    "livemode": false,
+    "checks": {
+      "login": {
+        "passed": true,
+        "method": "staging reviewer"
       },
-      "accountFingerprint": "3b28d51932510a1f50e61faeff2e7b154c80482a8a64084369cc21c478dc4619",
-      "redeployVersion": "468d0a71-b16a-45f4-bdb4-397e8021d953"
-    },
-    "priorResponsiveEvidence": {
-      "passed": true,
-      "checkedAt": "2026-11-11T00:41:48.327Z",
-      "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-      "sourceDigest": "48d16e16043719f2abcf34a461ad6260be64be62c2f06daa80d8e9d19a05fc47",
-      "stagingVersion": "832f9cc8-1aeb-47e5-8de5-27c062d37b4d",
-      "authenticatedCustomerSession": true,
-      "privateCustomerScrape": true,
-      "freeMonthlyAllowance": 1200,
-      "availableAfterRedeploy": 9208,
-      "activeSubscriptionAfterRedeploy": true,
-      "desktop": {
-        "viewport": 2515,
-        "content": 2500
+      "usage": {
+        "passed": true,
+        "dailyTotals": true,
+        "heldAfter": 0
       },
-      "mobile": {
-        "viewport": 390,
-        "content": 375,
-        "plansStacked": true
+      "responsive": {
+        "passed": true,
+        "widths": [
+          390,
+          1440
+        ],
+        "views": [
+          "overview",
+          "jobs",
+          "usage",
+          "billing"
+        ],
+        "jsonDownloads": true
+      },
+      "keyOwnership": {
+        "passed": true,
+        "revokedKeyStatus": 401
+      },
+      "persistence": {
+        "passed": true,
+        "acrossRedeploy": [
+          "session",
+          "usage",
+          "credits",
+          "results"
+        ]
+      },
+      "logout": {
+        "passed": true
       }
-    },
-    "note": "Current-source reviewer login, private account summary and MCP credit settlement verified by the live OAuth client. Browser-observed owner credits changed from 9208 to 9207 with zero held. Existing responsive dashboard evidence is retained from the pricing release.",
-    "observedSourceDigest": "26a2d0eac1edd8955e738ceb28652e2dfc8822978a225966989c80fa93581543",
-    "verificationOnlyChange": "cloudflare/scripts/verify-site.mjs",
-    "evidenceBasis": "The code changes are limited to MCP routing and authorization. Prior Stripe sandbox and responsive portal evidence is retained. Current-source staging checks verified the signed-in dashboard, credit settlement, billing readiness, and rejection of an invalid webhook signature.",
-    "adjacentStagingChecks": {
-      "heldCredits": 0,
-      "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-      "plans": 3,
-      "billingReady": true,
-      "taxCollection": false,
-      "checkedAt": "2026-11-13T00:23:01.0397966Z",
-      "livemode": false,
-      "sourceDigest": "ad07a3e1915aaa293c1518cd19189e7470184ba493bb81f9074e5df4c0ab2f72",
-      "authenticatedReviewerSession": true,
-      "passed": true,
-      "invalidWebhookStatus": 400
-    },
-    "evidenceMode": "inherited"
-  },
-  "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
-  "portalVerified": true,
-  "stagingVersion": "87ec91a3-ebec-4cf8-aa0d-88bfa92be18b",
-  "mcpGuideDiscoveryVerification": {
-    "checkedAt": "2026-11-13T14:04:36.972Z",
-    "priorSourceDigest": "ad07a3e1915aaa293c1518cd19189e7470184ba493bb81f9074e5df4c0ab2f72",
-    "priorStagingVersion": "c922e91e-cd6a-41ea-bf43-03a2e2781bd8",
-    "changedFiles": [
-      "content/pages.mjs"
-    ],
-    "evidenceBasis": "Only public guide copy changed. Live site and anonymous OAuth transport checks ran against this staging source. Prior integration evidence for the unchanged runtime is inherited and retains the original observed source digests."
-  },
-  "migrationGuideVerification": {
-    "checkedAt": "2026-11-30T14:12:31.358Z",
-    "priorSourceDigest": "3471f3da58011992846fff38e351d1062952e47cb03d5d201cfa7bfdcb33ffee",
-    "priorStagingVersion": "f5d634b1-4cbd-4aa7-928b-e45003fd9816",
-    "changedFiles": [
-      "content/manifest.mjs",
-      "content/pages.mjs"
-    ],
-    "evidenceBasis": "The public migration guide and its metadata changed. The complete site and public OAuth transport were verified on this staging version. Existing runtime integration evidence is inherited with the original observed source digests preserved."
-  },
-  "crawlGuideVerification": {
-    "checkedAt": "2026-12-03T14:13:19.492Z",
-    "priorSourceDigest": "1a31691efd2863c3b20f0291240e80016997bb330bffd24c730cd8c889567980",
-    "priorStagingVersion": "1c459ef5-3fde-434e-820b-08fa18b4ee58",
-    "changedFiles": [
-      "cloudflare/package-lock.json",
-      "content/manifest.mjs",
-      "content/pages.mjs",
-      "content/posts.mjs"
-    ],
-    "evidenceBasis": "Live site and public MCP and OAuth checks ran against this staging version. The Windows tooling dependency was patched and the compiled Worker is byte-identical before and after that patch. Prior runtime integration evidence is inherited and retains the original observed source digests.",
-    "dependencyAudit": {
-      "package": "cross-spawn",
-      "version": "7.1.2",
-      "advisory": "GHSA-ghv9-86vm-4v8m",
-      "productionAuditPassed": true,
-      "unchangedWorkerSha256": "e62c955549101bd4ff963ee8d47c761828aabd77181aee38e22a3430874720b1"
     }
   },
-  "activationVerification": {
-    "passed": true,
-    "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "e4ea48159d2a7acbcd0da2014c6c4b67cfeae85afcb02b2f027ba0afd37f06f6",
-    "stagingVersion": "c5ddb8a1-ed2f-45c6-9ce0-8428810b37fd",
-    "checkedAt": "2026-12-06T22:47:29.386Z",
-    "checks": {
-      "anonymousRejected": true,
-      "operatorAggregate": true,
-      "historicalDeduplicationUnitTest": true,
-      "excludedAccountsUnitTest": true
-    },
-    "evidenceBasis": "The new operator-only route reads existing finalized credit transactions. The customer scrape, ledger settlement, billing, and signed-in OAuth implementations are unchanged. Staging site, public OAuth and MCP discovery, and the operator route were checked against this version. Inherited evidence keeps its original observed source digest."
-  },
-  "markdownRagEvaluationVerification": {
-    "checkedAt": "2026-12-08T14:06:41.985Z",
-    "passed": true,
-    "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "ac2b5144a5bd10b56792ab83a600bccb4fb4d6ec9f1d4c11cee80bf30b903deb",
-    "stagingVersion": "87ec91a3-ebec-4cf8-aa0d-88bfa92be18b",
-    "checks": {
-      "staticMarkdownFixture": true,
-      "javascriptMarkdownFixture": true,
-      "sourceAndObservationMetadata": true,
-      "stagedArticleAndModifiedDate": true,
-      "titleAndAnchorPreserved": true
-    },
-    "evidenceBasis": "The Markdown tutorial expanded its evaluation section using two verified staging responses. Staging site parity and public OAuth and MCP checks ran on this version. Runtime and billing code are unchanged and their inherited reports retain the original observation digests."
-  }
+  "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
+  "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+  "portalVerified": true,
+  "stagingVersion": "a06c6f59-b367-4316-9b9b-ed12e8344488"
 }
