@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-12T17:28:07.476Z",
+  "checkedAt": "2026-12-13T14:37:29.438Z",
   "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
   "engine": "cloudflare-browser-run",
   "checks": {
@@ -43,14 +43,14 @@
     "cancel_crawl",
     "get_account"
   ],
-  "customerAccountGuardsVerifiedAt": "2026-12-12T17:28:56.358Z",
+  "customerAccountGuardsVerifiedAt": "2026-12-13T14:38:08.652Z",
   "persistenceAcrossWorkerRedeploy": true,
-  "redeployVerifiedAt": "2026-12-12T17:38:28.628Z",
+  "redeployVerifiedAt": "2026-12-13T14:38:22.350Z",
   "billing": {
     "checkedAt": "2026-12-12T17:38:26.799Z",
     "passed": true,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
     "livemode": false,
     "checks": {
       "checkout": {
@@ -100,12 +100,16 @@
         "dailyUsageDelta": 8,
         "limitations": "Depth zero returned provider HTTP 400 on both existing production and staging. Depth one and cancellation verified."
       }
-    }
+    },
+    "evidenceMode": "inherited",
+    "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+    "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
+    "evidenceBasis": "December 12 integration evidence applies to the unchanged runtime. Only Crawl documentation and the generated OpenAPI specification changed. Original observation time and digest retained."
   },
   "site": {
-    "checkedAt": "2026-12-12T17:38:32.842Z",
+    "checkedAt": "2026-12-13T14:38:22.467Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -533,7 +537,7 @@
   "oauth": {
     "checkedAt": "2026-12-12T17:28:26.176Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -581,12 +585,16 @@
         "passed": true
       }
     },
-    "redeployVersion": "fd0f678f-7d75-4f5a-996d-01edd35d0cf6"
+    "redeployVersion": "fd0f678f-7d75-4f5a-996d-01edd35d0cf6",
+    "evidenceMode": "inherited",
+    "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+    "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
+    "evidenceBasis": "December 12 integration evidence applies to the unchanged runtime. Only Crawl documentation and the generated OpenAPI specification changed. Original observation time and digest retained."
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-12T17:38:29.061Z",
+    "checkedAt": "2026-12-13T14:37:06.002Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
     "passed": true,
     "checks": {
       "discovery": {
@@ -633,7 +641,7 @@
     "checkedAt": "2026-12-12T17:38:27.016Z",
     "passed": true,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
     "livemode": false,
     "checks": {
       "login": {
@@ -675,10 +683,34 @@
       "logout": {
         "passed": true
       }
-    }
+    },
+    "evidenceMode": "inherited",
+    "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+    "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
+    "evidenceBasis": "December 12 integration evidence applies to the unchanged runtime. Only Crawl documentation and the generated OpenAPI specification changed. Original observation time and digest retained."
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+  "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
   "portalVerified": true,
-  "stagingVersion": "a06c6f59-b367-4316-9b9b-ed12e8344488"
+  "stagingVersion": "a50e3455-8ad6-45a5-aade-9bca46939910",
+  "crawlGuideVerification": {
+    "checkedAt": "2026-12-13T14:38:26.191Z",
+    "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
+    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
+    "passed": true,
+    "checks": {
+      "readiness": true,
+      "sitemapEntries": 57,
+      "openapiSourceParity": true,
+      "depthAndAliasBounds": [
+        1,
+        5
+      ],
+      "exampleDepth": 1,
+      "singleUrlScrapeLink": true,
+      "consistentPollingSeconds": 15
+    },
+    "stagingVersion": "a50e3455-8ad6-45a5-aade-9bca46939910",
+    "evidenceBasis": "Verified site and schema on staging. Fresh engine, account guard, result recovery, public MCP and OAuth checks passed. An initial extraction returned the document title instead of the heading. The unmodified suite passed on retry."
+  }
 }

@@ -5,7 +5,7 @@ const object=(properties,required=[])=>({...obj,properties,required,additionalPr
 const array=items=>({type:'array',items});
 const range=(minimum,maximum)=>({...num,minimum,maximum});
 const choice=(...values)=>({...str,enum:values});
-const limit=range(1,100),depth=range(0,5),patterns={...array({...str,maxLength:200}),maxItems:20};
+const limit=range(1,100),depth={...range(1,5),description:'Maximum crawl depth. Use POST /v2/scrape for the starting URL alone.'},patterns={...array({...str,maxLength:200}),maxItems:20};
 const formats={...array(choice('markdown','html')),minItems:1,maxItems:2};
 const sample='https://fixtures.aihackr.com/';
 export const endpoints=[
@@ -24,7 +24,7 @@ export const endpoints=[
     '5 on success. One URL. Supply a prompt or JSON schema up to 12,000 characters. Validate generated fields.'],
   ['crawl','POST','Start a bounded crawl',{url:sample,limit:2,depth:1,formats:['markdown']},
     object({url,limit,depth,maxDiscoveryDepth:depth,formats,scrapeOptions:object({formats}),source:choice('all','links','sitemaps'),render:bool,maxAge:range(0,604800),modifiedSince:{...num,minimum:0},options:object({includePatterns:patterns,excludePatterns:patterns})},['url']),
-    {id:str,url:str},'Reserve the limit, then settle 1 per successful retained page. Defaults to 20 pages, depth 2. Two concurrent jobs.'],
+    {id:str,url:str},'Reserve the limit, then settle 1 per successful retained page. Depth ranges from 1 to 5. Defaults to 20 pages and depth 2. For a single page, use POST /v2/scrape. Two concurrent jobs.'],
   ['crawl','GET','Read crawl status and results',null,null,
     {id:str,status:str,providerStatus:str,total:num,completed:num,data:array(obj),records:array(obj),next:{type:['string','null']},expiresAt:str,usage:obj},
     'No extra charge. Follow next on the same origin until null. Results expire in seven days. Poll no faster than every 15 seconds.'],
