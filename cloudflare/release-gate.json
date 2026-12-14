@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-13T14:37:29.438Z",
+  "checkedAt": "2026-12-14T14:44:50.633Z",
   "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
   "engine": "cloudflare-browser-run",
   "checks": {
@@ -43,14 +43,14 @@
     "cancel_crawl",
     "get_account"
   ],
-  "customerAccountGuardsVerifiedAt": "2026-12-13T14:38:08.652Z",
   "persistenceAcrossWorkerRedeploy": true,
-  "redeployVerifiedAt": "2026-12-13T14:38:22.350Z",
+  "redeployVerifiedAt": "2026-12-14T14:46:06.745Z",
+  "customerAccountGuardsVerifiedAt": "2026-12-14T14:46:16.770Z",
   "billing": {
     "checkedAt": "2026-12-12T17:38:26.799Z",
     "passed": true,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
+    "sourceDigest": "def72b54bcc1c83faba3195fa7d93cde9313bcd17ae455873579adc17ebdca84",
     "livemode": false,
     "checks": {
       "checkout": {
@@ -104,12 +104,12 @@
     "evidenceMode": "inherited",
     "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
     "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
-    "evidenceBasis": "December 12 integration evidence applies to the unchanged runtime. Only Crawl documentation and the generated OpenAPI specification changed. Original observation time and digest retained."
+    "evidenceBasis": "December 12 integration checks apply to the unchanged account, OAuth, portal and payment code. Only documentation and generated OpenAPI metadata changed since those observations. The original timestamps and digest are preserved."
   },
   "site": {
-    "checkedAt": "2026-12-13T14:38:22.467Z",
+    "checkedAt": "2026-12-14T14:46:06.859Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
+    "sourceDigest": "def72b54bcc1c83faba3195fa7d93cde9313bcd17ae455873579adc17ebdca84",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -537,7 +537,7 @@
   "oauth": {
     "checkedAt": "2026-12-12T17:28:26.176Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
+    "sourceDigest": "def72b54bcc1c83faba3195fa7d93cde9313bcd17ae455873579adc17ebdca84",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -589,12 +589,12 @@
     "evidenceMode": "inherited",
     "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
     "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
-    "evidenceBasis": "December 12 integration evidence applies to the unchanged runtime. Only Crawl documentation and the generated OpenAPI specification changed. Original observation time and digest retained."
+    "evidenceBasis": "December 12 integration checks apply to the unchanged account, OAuth, portal and payment code. Only documentation and generated OpenAPI metadata changed since those observations. The original timestamps and digest are preserved."
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-13T14:37:06.002Z",
+    "checkedAt": "2026-12-14T14:46:17.010Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
+    "sourceDigest": "def72b54bcc1c83faba3195fa7d93cde9313bcd17ae455873579adc17ebdca84",
     "passed": true,
     "checks": {
       "discovery": {
@@ -641,7 +641,7 @@
     "checkedAt": "2026-12-12T17:38:27.016Z",
     "passed": true,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
+    "sourceDigest": "def72b54bcc1c83faba3195fa7d93cde9313bcd17ae455873579adc17ebdca84",
     "livemode": false,
     "checks": {
       "login": {
@@ -687,30 +687,29 @@
     "evidenceMode": "inherited",
     "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
     "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
-    "evidenceBasis": "December 12 integration evidence applies to the unchanged runtime. Only Crawl documentation and the generated OpenAPI specification changed. Original observation time and digest retained."
+    "evidenceBasis": "December 12 integration checks apply to the unchanged account, OAuth, portal and payment code. Only documentation and generated OpenAPI metadata changed since those observations. The original timestamps and digest are preserved."
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
+  "sourceDigest": "def72b54bcc1c83faba3195fa7d93cde9313bcd17ae455873579adc17ebdca84",
   "portalVerified": true,
-  "stagingVersion": "a50e3455-8ad6-45a5-aade-9bca46939910",
-  "crawlGuideVerification": {
-    "checkedAt": "2026-12-13T14:38:26.191Z",
+  "stagingVersion": "a3bd7fc7-1775-452f-9436-bcfa097e0111",
+  "rateLimitGuidance": {
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "7a2e5411bfbcb20a77911773618cea4b53c105715b41ab9a32e3b8b29f61406b",
+    "checkedAt": "2026-12-14T14:46:22.801Z",
+    "sourceDigest": "def72b54bcc1c83faba3195fa7d93cde9313bcd17ae455873579adc17ebdca84",
     "passed": true,
-    "checks": {
-      "readiness": true,
-      "sitemapEntries": 57,
-      "openapiSourceParity": true,
-      "depthAndAliasBounds": [
-        1,
-        5
-      ],
-      "exampleDepth": 1,
-      "singleUrlScrapeLink": true,
-      "consistentPollingSeconds": 15
-    },
-    "stagingVersion": "a50e3455-8ad6-45a5-aade-9bca46939910",
-    "evidenceBasis": "Verified site and schema on staging. Fresh engine, account guard, result recovery, public MCP and OAuth checks passed. An initial extraction returned the document title instead of the heading. The unmodified suite passed on retry."
+    "paths": [
+      "/docs/errors",
+      "/integrations/chatgpt",
+      "/integrations/claude",
+      "/integrations/cloudflare",
+      "/integrations/codex",
+      "/integrations/cursor",
+      "/integrations/langchain",
+      "/integrations/llamaindex",
+      "/integrations/n8n"
+    ],
+    "sitemap": 57,
+    "target": "/docs/errors#http-429"
   }
 }
