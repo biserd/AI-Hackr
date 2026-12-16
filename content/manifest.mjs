@@ -6,6 +6,7 @@ export const docs=[
   ['versions','API versions and changelog','Follow the AIHackr v2 web data contract, check compatibility and plan upgrades for your REST integration and remote MCP client.','Libraries'],
   ['quickstart','Quickstart','Scrape your first public webpage with AIHackr. Sign in, create an API key and call the web scraping API with JavaScript, Python or cURL.','Start here'],
   ['authentication','Accounts and API keys','Learn how AIHackr email sign-in, private workspaces and revocable API keys work. Keep credentials on your server and track credit usage.','Start here'],
+  ['url-to-markdown-api','URL to Markdown API','Convert a public URL to Markdown with Python or Node.js. Save the page as a .md file and keep the source URL, final URL and fetch time in a separate JSON file.','Start here','URL to Markdown API for Python and Node.js'],
   ['scrape','Scrape API','Convert a public webpage to Markdown, HTML or links with the AIHackr Scrape API. Includes request examples, response fields and browser options.','API reference'],
   ['map','Map API','Discover same-origin links on a public webpage with the AIHackr Map API. Learn page-level discovery limits and when to use a recursive crawl.','API reference'],
   ['crawl','Crawl API','Start a bounded website crawl, poll status, paginate retained results and cancel jobs with the AIHackr Crawl API. Includes practical request examples.','API reference'],

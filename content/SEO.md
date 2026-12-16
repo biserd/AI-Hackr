@@ -4,7 +4,8 @@ The homepage targets the product category “web scraping API” and “AI agent
 
 | Cluster | Primary page | Supporting guide |
 | --- | --- | --- |
-| Website to Markdown API | /blog/website-to-markdown-api | /docs/scrape |
+| URL to Markdown API (Python and Node.js file export) | /docs/url-to-markdown-api | /docs/scrape |
+| Website to Markdown API (cURL and RAG evaluation) | /blog/website-to-markdown-api | /docs/url-to-markdown-api |
 | Scrape, map and crawl | /docs/crawl and /docs/map | /blog/scrape-vs-crawl-vs-map |
 | Web data for RAG | /use-cases/rag | /blog/web-data-for-rag |
 | JSON extraction | /use-cases/data-extraction and /docs/extract | /blog/structured-data-extraction |
