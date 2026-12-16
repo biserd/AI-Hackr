@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-16T03:15:54.730Z",
+  "checkedAt": "2026-12-16T22:42:13.575Z",
   "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
   "engine": "cloudflare-browser-run",
   "checks": {
@@ -44,13 +44,13 @@
     "get_account"
   ],
   "persistenceAcrossWorkerRedeploy": true,
-  "redeployVerifiedAt": "2026-12-16T03:16:52.977Z",
-  "customerAccountGuardsVerifiedAt": "2026-12-16T03:16:54.844Z",
+  "redeployVerifiedAt": "2026-12-16T22:43:11.151Z",
+  "customerAccountGuardsVerifiedAt": "2026-12-16T22:43:13.753Z",
   "billing": {
     "checkedAt": "2026-12-12T17:38:26.799Z",
     "passed": true,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "b690fc08a6305f1f8cc5100d27a7abed4f89c6039fb7e919e37dd7b59939076b",
+    "sourceDigest": "81321bfca83fe61546128b6f4bea128fe887106cc5f3f49890bcb056105444ad",
     "livemode": false,
     "checks": {
       "checkout": {
@@ -107,9 +107,9 @@
     "evidenceBasis": "December 12 integration checks apply to the unchanged account, OAuth, portal and payment code. Only documentation and generated OpenAPI metadata changed since those observations. The original timestamps and digest are preserved."
   },
   "site": {
-    "checkedAt": "2026-12-16T03:16:54.911Z",
+    "checkedAt": "2026-12-16T22:43:13.818Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "b690fc08a6305f1f8cc5100d27a7abed4f89c6039fb7e919e37dd7b59939076b",
+    "sourceDigest": "81321bfca83fe61546128b6f4bea128fe887106cc5f3f49890bcb056105444ad",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -537,7 +537,7 @@
   "oauth": {
     "checkedAt": "2026-12-12T17:28:26.176Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "b690fc08a6305f1f8cc5100d27a7abed4f89c6039fb7e919e37dd7b59939076b",
+    "sourceDigest": "81321bfca83fe61546128b6f4bea128fe887106cc5f3f49890bcb056105444ad",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -592,9 +592,9 @@
     "evidenceBasis": "December 12 integration checks apply to the unchanged account, OAuth, portal and payment code. Only documentation and generated OpenAPI metadata changed since those observations. The original timestamps and digest are preserved."
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-16T03:16:58.697Z",
+    "checkedAt": "2026-12-16T22:43:18.802Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "b690fc08a6305f1f8cc5100d27a7abed4f89c6039fb7e919e37dd7b59939076b",
+    "sourceDigest": "81321bfca83fe61546128b6f4bea128fe887106cc5f3f49890bcb056105444ad",
     "passed": true,
     "checks": {
       "discovery": {
@@ -641,7 +641,7 @@
     "checkedAt": "2026-12-12T17:38:27.016Z",
     "passed": true,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "b690fc08a6305f1f8cc5100d27a7abed4f89c6039fb7e919e37dd7b59939076b",
+    "sourceDigest": "81321bfca83fe61546128b6f4bea128fe887106cc5f3f49890bcb056105444ad",
     "livemode": false,
     "checks": {
       "login": {
@@ -690,24 +690,28 @@
     "evidenceBasis": "December 12 integration checks apply to the unchanged account, OAuth, portal and payment code. Only documentation and generated OpenAPI metadata changed since those observations. The original timestamps and digest are preserved."
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "b690fc08a6305f1f8cc5100d27a7abed4f89c6039fb7e919e37dd7b59939076b",
+  "sourceDigest": "81321bfca83fe61546128b6f4bea128fe887106cc5f3f49890bcb056105444ad",
   "portalVerified": true,
-  "stagingVersion": "2f2034ac-13d2-4bd9-aaac-9942486693e5",
-  "mcpGuide": {
+  "stagingVersion": "c92ea2e3-9b53-4096-b38b-24ad90c4515b",
+  "documentation": {
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "checkedAt": "2026-12-16T03:17:08.227Z",
-    "sourceDigest": "b690fc08a6305f1f8cc5100d27a7abed4f89c6039fb7e919e37dd7b59939076b",
-    "passed": true,
-    "guide": "/docs/mcp#first-scrape",
-    "target": "/docs/reference#post-scrape",
-    "request": {
-      "url": "https://fixtures.aihackr.com/",
-      "formats": [
-        "markdown"
-      ]
+    "checkedAt": "2026-12-16T22:43:22.161Z",
+    "sourceDigest": "81321bfca83fe61546128b6f4bea128fe887106cc5f3f49890bcb056105444ad",
+    "paths": [
+      "/docs/crawl",
+      "/compare/scrapingbee"
+    ],
+    "sitemap": 57,
+    "paginationLoop": true,
+    "sourceUrlPreserved": true,
+    "hobbyCredits": 100000,
+    "hobbyMonthlyUSD": 19,
+    "retainedFixture": {
+      "reads": 1,
+      "exported": 2,
+      "uniqueSourceURLs": 2,
+      "skipped": 0
     },
-    "explicitRun": true,
-    "secondCreditDisclosed": true,
-    "sitemap": 57
+    "passed": true
   }
 }

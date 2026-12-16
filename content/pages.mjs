@@ -62,11 +62,40 @@ bodies['/docs/crawl']=
 section('create','Start a small crawl',p('For just the starting URL, use '+link('/docs/scrape','Scrape')+' (<code>POST /v2/scrape</code>). It returns the page in the same response. A crawl with <code>depth: 0</code> fails because the '+link('https://developers.cloudflare.com/api/browser-run/crawl/methods/create/','crawl service requires a minimum depth of 1')+'.')+p('To follow links, send <code>POST /v2/crawl</code> and save the returned job <code>id</code>. With <code>source: "links"</code>, <code>depth: 1</code> follows links directly on the starting page. A depth of 2 also follows links on those pages. The <code>limit</code> caps the total number of pages, including the starting page. This example requests at most two pages without running JavaScript.')+trial+request('crawl',{url:'https://fixtures.aihackr.com/',limit:2,depth:1,source:'links',render:false,formats:['markdown']}))+
 section('parameters','Parameters and bounds',table(['Field','Default','Allowed'],[['url','required','One public HTTP(S) starting URL.'],['limit','20','1–100 requested pages, subject to your remaining account allowance.'],['depth','2','1–5 levels. You can also use <code>maxDiscoveryDepth</code>.'],['render','true','Boolean. false retrieves static HTML without executing JavaScript.'],['formats','["markdown"]','markdown and/or html, at most two. scrapeOptions.formats is an alias.'],['source','all','all, links or sitemaps.'],['maxAge','0','0–604800 seconds; provider cache preference.'],['modifiedSince','unset','An integer Unix timestamp in seconds. '+link('https://developers.cloudflare.com/api/resources/browser_rendering/subresources/crawl/methods/create/','Cloudflare requires a timestamp from the past year')+' and may still fetch pages that omit modification dates.'],['options','{}','includePatterns and excludePatterns only; each at most 20 patterns.']]))+
 section('status','Poll status',code(`curl --fail-with-body https://aihackr.com/v2/crawl/YOUR_JOB_ID \\\n  -H "Authorization: Bearer $AIHACKR_API_KEY"`,'bash')+p('The workspace response normalizes the status to <code>scraping</code>, <code>completed</code>, <code>failed</code> or <code>cancelled</code>. <code>providerStatus</code> preserves the provider’s more detailed value. Wait at least 15 seconds between polls. Stop when the status is <code>completed</code>, <code>failed</code> or <code>cancelled</code>. Inspect individual page outcomes instead of assuming every requested page succeeded.'))+
-section('pagination','Read every retained page',p('Each response returns at most 10 records. Follow the relative URL in <code>next</code> with the same account credentials until it is null. Each retained page in <code>data</code> has its own <code>url</code>. Use it to identify the page when exporting its <code>markdown</code>. Do not construct provider job IDs or assume the first response contains every page.')+code(`const url = new URL(result.next, 'https://aihackr.com');
-if (url.origin !== 'https://aihackr.com') throw new Error('Unexpected result origin');
-const nextResponse = await fetch(url, {
-  headers: {Authorization: 'Bearer ' + process.env.AIHACKR_API_KEY}
-});`,'JavaScript'))+
+section('pagination','Read every retained page',p('A completed crawl returns up to 10 records per response. Read <code>data</code> first. If <code>next</code> is <code>null</code>, you already have the last batch. For example, a two-page crawl needs one GET. A 12-page crawl needs two, with 10 records followed by two.')+p('To export a completed Markdown crawl, save this example as <code>export.mjs</code>. Set <code>AIHACKR_API_KEY</code> for the same account that started the crawl. Run it with your job ID in Node.js 20 or later.')+code('node export.mjs YOUR_JOB_ID > pages.jsonl','bash')+code(`const id = process.argv[2];
+const key = process.env.AIHACKR_API_KEY;
+if (!id || !key) throw new Error('Set AIHACKR_API_KEY and pass a job ID');
+
+const origin = 'https://aihackr.com';
+const path = '/v2/crawl/' + encodeURIComponent(id);
+const seen = new Set();
+let next = path;
+while (next) {
+  const url = new URL(next, origin);
+  if (url.origin !== origin || url.pathname !== path || seen.has(url.href)) {
+    throw new Error('Unexpected or repeated crawl URL');
+  }
+  seen.add(url.href);
+  const response = await fetch(url, {
+    headers: {Authorization: 'Bearer ' + key},
+    redirect: 'error'
+  });
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  const batch = await response.json();
+  if (batch.status !== 'completed') throw new Error('Crawl is ' + batch.status);
+
+  for (const page of batch.data) {
+    const status = page.status ?? page.outcome ?? 'completed';
+    const ok = ['completed', 'success', 'succeeded'].includes(status);
+    const http = page.metadata?.status ?? page.metadata?.statusCode;
+    if (!ok || http >= 400 || !page.url || !page.markdown || page.truncated) {
+      console.error('Check this page:', page.url);
+      continue;
+    }
+    console.log(JSON.stringify({url: page.url, markdown: page.markdown}));
+  }
+  next = batch.next;
+}`,'JavaScript')+p('Each line in <code>pages.jsonl</code> pairs a page URL with its Markdown. The script skips failed pages, missing URLs and missing or truncated Markdown. It reports skipped records on standard error. Check that the script finished successfully before importing the file. For retrieval, '+link('/blog/web-data-for-rag','keep the source URL with every chunk')+'.'))+
 section('cancel','Cancel and retain results',code(`curl --fail-with-body -X DELETE https://aihackr.com/v2/crawl/YOUR_JOB_ID \\\n  -H "Authorization: Bearer $AIHACKR_API_KEY"`,'bash')+p('Cancellation stops further work when the provider processes it; already running work may finish. Completed results are retained in your workspace for seven days. Save content you need beyond that window in your own storage. Crawls hold their requested maximum while running. Successful retained pages cost one credit each; unused held credits return to their original allowance at completion or cancellation.'))+
 section('scope','Scope and unsupported features',p('Crawling stays on the submitted origin. Subdomains and external origins are excluded. Two crawls can be active per workspace. Custom headers, cookies, scripts, actions and webhooks are rejected. Use '+link('/docs/limits','limits')+' and '+link('/docs/errors','troubleshooting')+' to plan workloads.'));
 bodies['/docs/extract']=
