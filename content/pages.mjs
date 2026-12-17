@@ -46,9 +46,83 @@ section('keys','API key authentication',p('Send your customer key in the Authori
 section('safety','Keep credentials server-side',list(['Use environment variables or your deployment platform’s secret store.','Never place a key in a public repository, browser bundle, URL or screenshot.','Use a separate named key for each integration so you can revoke it independently.','If a key leaks, revoke it and create a replacement.','Do not send Cloudflare credentials. AIHackr manages the browser infrastructure.']))+
 section('oauth','OAuth account linking',p('OAuth-capable MCP clients can link your existing account with email sign-in. Review permissions before allowing access. Manage or disconnect applications from '+link('/connections','Connected apps')+'. REST requests use an API key.'))+
 section('ownership','Workspace ownership',p('Your session and keys reach the same private workspace. Another customer cannot read or cancel your crawl by knowing its ID. Credit usage belongs to the workspace and carries over when you rotate a key. See '+link('/docs/limits','usage and retention')+' before building scheduled jobs.'));
+bodies['/docs/url-to-markdown-api']=
+  p('Send a public page address to <code>POST /v2/scrape</code> with <code>formats: ["markdown"]</code>. The API returns JSON. Write just <code>data.markdown</code> to your Markdown file so headings and line breaks stay intact.')+
+  p('Choose '+link('#python','Python')+' or '+link('#node','Node.js')+'. Both examples use only the standard library. To try one request without writing a script, use the '+link('/docs/reference#post-scrape','interactive Scrape reference')+' or the '+link('/blog/website-to-markdown-api#request','cURL tutorial')+'.')+
+  section('setup','Before your first request',
+    p('Create a '+link('/docs/quickstart#api-key','named API key')+' and set <code>AIHACKR_API_KEY</code> in your terminal or server environment. Keep the key out of browser code. Each successful scrape uses one credit.')+
+    p('Run either script in a writable directory. With no argument it reads the public AIHackr test page. Pass a quoted public URL as the first argument to save another page. Only fetch pages you have permission to read.'))+
+  section('python','Save a URL as Markdown in Python',
+    p('Save this as <code>save_page.py</code> and run <code>python save_page.py</code> with Python 3.9 or newer. To change the target, run <code>python save_page.py "https://example.com/"</code>.')+
+    code(`import json
+import os
+import sys
+from pathlib import Path
+from tempfile import mkdtemp
+from urllib.request import Request, urlopen
+
+url = sys.argv[1] if len(sys.argv) > 1 else "https://fixtures.aihackr.com/"
+key = os.environ.get("AIHACKR_API_KEY")
+if not key:
+    raise SystemExit("Set AIHACKR_API_KEY first")
+request = Request(
+    "https://aihackr.com/v2/scrape",
+    data=json.dumps({"url": url, "formats": ["markdown"]}).encode(),
+    headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+)
+with urlopen(request, timeout=60) as response:
+    result = json.load(response)
+
+data = result.get("data") or {}
+text = data.get("markdown")
+if not result.get("success") or not isinstance(text, str) or not text.strip():
+    raise ValueError("No usable Markdown returned")
+metadata = data["metadata"]
+folder = Path(mkdtemp(prefix="scrape-", dir="."))
+(folder / "page.md").write_text(text, encoding="utf-8")
+(folder / "source.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+print(folder / "page.md")`,'Python'))+
+  section('node','Save a URL as Markdown in Node.js',
+    p('Save this as <code>save-page.mjs</code>. Run <code>node save-page.mjs</code> with Node.js 22 or newer. To change the target, run <code>node save-page.mjs "https://example.com/"</code>.')+
+    code(`import { mkdtemp, writeFile } from "node:fs/promises";
+
+const url = process.argv[2] ?? "https://fixtures.aihackr.com/";
+const key = process.env.AIHACKR_API_KEY;
+if (!key) throw new Error("Set AIHACKR_API_KEY first");
+
+const response = await fetch("https://aihackr.com/v2/scrape", {
+  method: "POST",
+  headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+  body: JSON.stringify({ url, formats: ["markdown"] }),
+  signal: AbortSignal.timeout(60000)
+});
+if (!response.ok) throw new Error("Scrape failed with HTTP " + response.status);
+const { success, data } = await response.json();
+if (!success || typeof data?.markdown !== "string" || !data.markdown.trim()) {
+  throw new Error("No usable Markdown returned");
+}
+const folder = await mkdtemp("scrape-");
+await writeFile(folder + "/page.md", data.markdown, "utf8");
+await writeFile(folder + "/source.json", JSON.stringify(data.metadata, null, 2));
+console.log(folder + "/page.md");`,'JavaScript'))+
+  section('check','Check the saved files',
+    p('Each run creates a new <code>scrape-</code> folder and prints the path to <code>page.md</code>. Open that file in a text editor. For the test URL, look for the heading “Native engine fixture”. The file may begin with a title between two <code>---</code> lines. The Markdown follows that header.')+
+    p('Open <code>source.json</code> beside it. If a documentation page moved, these fields let you distinguish the address you submitted from the page you saved.')+
+    table(['Field','What to keep'],[
+      ['<code>sourceURL</code>','The URL you submitted. Use it to repeat the request.'],
+      ['<code>url</code>','The final URL reported by the browser, or the submitted URL if no final URL was reported.'],
+      ['<code>observedAt</code>','The timestamp of this fetch. The page may have been published much earlier.']
+    ]))+
+  section('troubleshooting','When the saved page looks wrong',
+    p('If you see a menu without the article, check whether the text loads after the first HTML response. Try this request body on the test page and compare the rendered text with the '+link('/docs/webpage-to-markdown-api#verify','expected result')+'.')+
+    code(JSON.stringify({url:'https://fixtures.aihackr.com/',formats:['markdown'],gotoOptions:{waitUntil:'networkidle2',timeout:30000}},null,2))+
+    p('This is the default navigation setting. A longer timeout gives slow navigation more time to finish. It cannot reveal content behind a login. See the '+link('/docs/scrape#parameters','Scrape options')+'.')+
+    p('If you see HTTP 401, check that the key is available in the terminal running the script. For HTTP 429, pause and follow the '+link('/docs/errors','retry guidance')+'. If a site blocks access, use a source you have permission to retrieve.')+
+    p('Already have the HTML? Use the '+link('/tools/html-to-markdown','local HTML converter')+' for a pasted snippet. For a collection of linked pages, use the '+link('/docs/crawl#pagination','paginated crawl export')+'.'));
 bodies['/docs/scrape']=
 section('endpoint','Request',p('<code>POST https://aihackr.com/v2/scrape</code> returns one requested representation of a public webpage. Browser rendering can capture JavaScript-produced content; the result still depends on the target’s behavior and access rules.')+request('scrape',{url:'https://example.com',formats:['markdown']}))+
-section('parameters','Parameters',table(['Field','Type','Behavior'],[['url','string, required','Public HTTP(S) URL. No embedded credentials, private network addresses or custom ports.'],['formats','array','Choose exactly one of markdown, html or links. Default: markdown.'],['gotoOptions','object, optional','waitUntil: load, domcontentloaded, networkidle0 or networkidle2. timeout: 1,000–45,000 milliseconds, default 30,000.'],['waitForSelector','string, optional','A CSS selector of at most 200 characters to wait for before reading the page.']]))+
+section('parameters','Parameters',table(['Field','Type','Behavior'],[['url','string, required','Public HTTP(S) URL. No embedded credentials, private network addresses or custom ports.'],['formats','array','Choose exactly one of markdown, html or links. Default: markdown.'],['gotoOptions','object, optional','waitUntil: load, domcontentloaded, networkidle0 or networkidle2. timeout: 1,000–45,000 milliseconds, default 30,000.'],['waitForSelector','string, optional','A CSS selector of up to 200 characters. The Markdown provider rejected this option in our latest test. For rendered text, use '+link('/docs/webpage-to-markdown-api','navigation options')+' instead.']]))+
+section('save-markdown','Save a Markdown file',p('Use the '+link('/docs/url-to-markdown-api','URL to Markdown API guide')+' to write a page and its source metadata to disk in Python or Node.js.'))+
 section('formats','Choose the output',list(['<strong>Markdown:</strong> text-oriented input for reading, chunking and AI workflows.','<strong>HTML:</strong> rendered page markup when structure matters. Treat it as untrusted content.','<strong>Links:</strong> the browser’s link result. Use '+link('/docs/map','Map')+' for normalized, deduplicated same-origin discovery.']))+
 section('response','Response shape',p('This is an illustrative success shape; content and metadata vary with the target.')+code(JSON.stringify({success:true,data:{markdown:'# Example Domain\n…',metadata:{sourceURL:'https://example.com',url:'https://example.com/',observedAt:'2026-11-09T00:00:00.000Z',engine:'cloudflare-browser-run'}},engine:'cloudflare-browser-run'},null,2)))+
 section('constraints','Constraints and failures',p('Cookies, target authorization headers, arbitrary browser actions and scripts are not supported. Robots restrictions and target HTTP failures may stop a request. This endpoint is not an anti-bot bypass service. A successful scrape uses one credit; failed work that delivers no result returns its credit hold. See '+link('/docs/errors','error handling')+'.'));

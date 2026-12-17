@@ -1,4 +1,5 @@
 import {bodies,code,escape} from './pages.mjs';
+import './markdown-guides.mjs';
 import {tools,providers,guides,discovery} from './catalog.mjs';
 import {endpoints,samples,reference,resultPanel} from './reference.mjs';
 import {recipes,workflow} from './workflows.mjs';
@@ -32,7 +33,7 @@ for(const [slug,title,,,format] of tools){
   bodies['/tools/'+slug]=(format==='cost'?compareForm():form)+`<h2>Using the result</h2><p>${limit}</p>
     <h2>Automate the next step</h2><p>${xml?'Use a permitted site root and sitemap discovery to start a bounded crawl. This example reserves two credits.':format==='json'?'For a custom field, send one URL and a prompt. Successful extraction costs five credits.':format==='links'?'Use Map to list up to ten same-origin links for one credit.':'Read one public page for one credit. The browser API can differ from a local conversion.'}</p>
     ${code(samples(endpoint).curl,'bash')}${examples}${action}
-    <p><a href="/tools">See all free tools</a> · <a href="/blog/website-to-markdown-api">Website to Markdown tutorial</a></p>`;
+    <p><a href="/tools">See all free tools</a> · <a href="/blog/website-to-markdown-api">Website to Markdown tutorial</a>${slug==='website-to-markdown'?' · <a href="/docs/convert-webpage-to-markdown">Download a page without code</a> · <a href="/docs/url-to-markdown-api">Save Markdown with Python or Node.js</a>':slug==='html-to-markdown'?' · <a href="/docs/html-to-markdown-api">Choose between HTML and a URL</a>':'' }</p>`;
 }
 const compare={
  firecrawl:[
