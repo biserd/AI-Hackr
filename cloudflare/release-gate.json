@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-17T00:15:05.199Z",
+  "checkedAt": "2026-12-17T16:53:37.442Z",
   "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
   "engine": "cloudflare-browser-run",
   "checks": {
@@ -44,56 +44,114 @@
     "get_account"
   ],
   "persistenceAcrossWorkerRedeploy": true,
-  "redeployVerifiedAt": "2026-12-17T00:16:04.425Z",
-  "customerAccountGuardsVerifiedAt": "2026-12-17T00:16:07.058Z",
-  "documentation": {
+  "redeployVerifiedAt": "2026-12-17T16:56:30.905Z",
+  "customerAccountGuardsVerifiedAt": "2026-12-17T16:56:37.265Z",
+  "selectorVerification": {
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "checkedAt": "2026-12-17T00:16:21.735Z",
-    "sourceDigest": "27c08d980b7a290c8ba1619c586f851a1835ecba530840e9a2ebbf42cc451cf0",
-    "paths": [
-      "/docs/url-to-markdown-api",
-      "/docs/html-to-markdown-api",
-      "/docs/webpage-to-markdown-api",
-      "/docs/markdown-scraper-api",
-      "/docs/how-to-choose-a-url-to-markdown-api-for-rag",
-      "/docs/convert-webpage-to-markdown",
-      "/blog/website-to-markdown-api",
-      "/tools/website-to-markdown"
+    "checkedAt": "2026-12-17T16:53:57.508Z",
+    "passed": true,
+    "checks": [
+      {
+        "label": "main",
+        "format": "markdown",
+        "status": 200,
+        "credits": 1,
+        "heldAfter": 0,
+        "contentAndSourceVerified": true,
+        "passed": true
+      },
+      {
+        "label": "dynamic",
+        "format": "markdown",
+        "status": 200,
+        "credits": 1,
+        "heldAfter": 0,
+        "contentAndSourceVerified": true,
+        "replayExtraCharge": 0,
+        "passed": true
+      },
+      {
+        "label": "blank",
+        "format": "markdown",
+        "status": 400,
+        "credits": 0,
+        "heldAfter": 0,
+        "passed": true
+      },
+      {
+        "label": "object",
+        "format": "markdown",
+        "status": 400,
+        "credits": 0,
+        "heldAfter": 0,
+        "passed": true
+      },
+      {
+        "label": "too long",
+        "format": "markdown",
+        "status": 400,
+        "credits": 0,
+        "heldAfter": 0,
+        "passed": true
+      },
+      {
+        "label": "ordinary",
+        "format": "markdown",
+        "status": 200,
+        "credits": 1,
+        "heldAfter": 0,
+        "contentAndSourceVerified": true,
+        "passed": true
+      },
+      {
+        "label": "dynamic HTML",
+        "format": "html",
+        "status": 200,
+        "credits": 1,
+        "heldAfter": 0,
+        "contentAndSourceVerified": true,
+        "passed": true
+      },
+      {
+        "label": "links",
+        "format": "links",
+        "status": 200,
+        "credits": 1,
+        "heldAfter": 0,
+        "contentAndSourceVerified": true,
+        "passed": true
+      }
     ],
-    "sitemap": 63,
-    "originalTutorialUnchanged": true,
-    "docsSearch": true,
-    "passed": true
+    "initialStagingVersion": "63e6ea09-0242-4a48-b2e3-fbea819044c5",
+    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154"
   },
   "billing": {
-    "checkedAt": "2026-12-12T17:38:26.799Z",
-    "passed": true,
+    "checkedAt": "2026-12-17T16:56:34.866Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "27c08d980b7a290c8ba1619c586f851a1835ecba530840e9a2ebbf42cc451cf0",
+    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
+    "passed": true,
     "livemode": false,
+    "evidenceMode": "mixed",
+    "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
+    "evidenceBasis": "Fresh staging checks cover selector handling and credit settlement, extraction, crawl settlement and cancellation, invalid webhook rejection, existing sandbox grants, duplicate reconciliation and portal session creation. The unchanged Stripe checkout, paid invoice creation and hosted portal controls retain the December 12 sandbox evidence. No new payment or plan change.",
     "checks": {
       "checkout": {
         "passed": true,
         "plan": "starter",
         "monthlyUSD": 7,
         "declinedPaymentNoGrant": true,
-        "hostedSandbox": true
+        "hostedSandbox": true,
+        "evidenceMode": "inherited",
+        "observedAt": "2026-12-12T17:38:26.799Z",
+        "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4"
       },
       "paidInvoice": {
         "passed": true,
         "units": 3000,
-        "observedBeforeRefresh": true
-      },
-      "webhookSignature": {
-        "passed": true,
-        "invalidRejected": 400,
-        "hostedSandboxGrant": true
-      },
-      "duplicateEvents": {
-        "passed": true,
-        "paidInvoiceReconciliations": 2,
-        "grantsForInvoice": 1,
-        "method": "Signed Checkout and invoice events plus twice reconciling the same paid invoice. No manual resend from Stripe."
+        "observedBeforeRefresh": true,
+        "evidenceMode": "inherited",
+        "observedAt": "2026-12-12T17:38:26.799Z",
+        "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4"
       },
       "portal": {
         "passed": true,
@@ -103,10 +161,23 @@
         "paidProratedUpgradeUSD": 8,
         "adjustmentCredits": 4500,
         "testRenewalCancelled": true,
-        "renewalIndicator": "Stripe confirmed no charges scheduled. Existing dashboard renewal flag stayed active after refresh."
+        "renewalIndicator": "Stripe confirmed no charges scheduled. Existing dashboard renewal flag stayed active after refresh.",
+        "evidenceMode": "inherited",
+        "observedAt": "2026-12-12T17:38:26.799Z",
+        "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
+        "freshSandboxSession": true
+      },
+      "duplicateEvents": {
+        "passed": true,
+        "paidInvoiceReconciliations": 2,
+        "repeatedGrants": 0,
+        "method": "Reconciled the existing sandbox invoice twice and checked that invoice grants and credit balances were unchanged."
+      },
+      "webhookSignature": {
+        "passed": true,
+        "invalidRejected": 400
       },
       "creditSettlement": {
-        "passed": true,
         "scrapeWithRetry": 1,
         "extract": 5,
         "crawlReserved": 4,
@@ -114,21 +185,16 @@
         "backgroundSettlement": true,
         "cancelledReserved": 3,
         "cancelledReturned": 3,
-        "failedCrawlCharged": 0,
-        "heldAfter": 0,
         "dailyUsageDelta": 8,
-        "limitations": "Depth zero returned provider HTTP 400 on both existing production and staging. Depth one and cancellation verified."
+        "heldAfter": 0,
+        "passed": true
       }
-    },
-    "evidenceMode": "inherited",
-    "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
-    "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
-    "evidenceBasis": "Signed-in OAuth, customer portal and Stripe sandbox checks from December 12 apply to unchanged account, portal, billing and OAuth code. Only content and release evidence differ from the observed commit. Current staging checks cover the live documentation, public OAuth, account guards and browser operations."
+    }
   },
   "site": {
-    "checkedAt": "2026-12-17T00:16:11.911Z",
+    "checkedAt": "2026-12-17T16:56:41.663Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "27c08d980b7a290c8ba1619c586f851a1835ecba530840e9a2ebbf42cc451cf0",
+    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -596,9 +662,9 @@
     ]
   },
   "oauth": {
-    "checkedAt": "2026-12-12T17:28:26.176Z",
+    "checkedAt": "2026-12-17T16:54:42.007Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "27c08d980b7a290c8ba1619c586f851a1835ecba530840e9a2ebbf42cc451cf0",
+    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -622,8 +688,6 @@
       },
       "customerCreditSettlement": {
         "passed": true,
-        "availableBefore": 1200,
-        "availableAfter": 1199,
         "charged": 1,
         "heldAfter": 0
       },
@@ -646,16 +710,12 @@
         "passed": true
       }
     },
-    "redeployVersion": "fd0f678f-7d75-4f5a-996d-01edd35d0cf6",
-    "evidenceMode": "inherited",
-    "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
-    "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
-    "evidenceBasis": "Signed-in OAuth, customer portal and Stripe sandbox checks from December 12 apply to unchanged account, portal, billing and OAuth code. Only content and release evidence differ from the observed commit. Current staging checks cover the live documentation, public OAuth, account guards and browser operations."
+    "redeployVersion": "8a7e55f6-0736-4224-8ec6-9e42baed88c2"
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-17T00:16:07.167Z",
+    "checkedAt": "2026-12-17T16:56:37.387Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "27c08d980b7a290c8ba1619c586f851a1835ecba530840e9a2ebbf42cc451cf0",
+    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
     "passed": true,
     "checks": {
       "discovery": {
@@ -699,10 +759,10 @@
     }
   },
   "customerPortal": {
-    "checkedAt": "2026-12-12T17:38:27.016Z",
+    "checkedAt": "2026-12-17T16:56:34.864Z",
     "passed": true,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "27c08d980b7a290c8ba1619c586f851a1835ecba530840e9a2ebbf42cc451cf0",
+    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
     "livemode": false,
     "checks": {
       "login": {
@@ -744,14 +804,10 @@
       "logout": {
         "passed": true
       }
-    },
-    "evidenceMode": "inherited",
-    "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
-    "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
-    "evidenceBasis": "Signed-in OAuth, customer portal and Stripe sandbox checks from December 12 apply to unchanged account, portal, billing and OAuth code. Only content and release evidence differ from the observed commit. Current staging checks cover the live documentation, public OAuth, account guards and browser operations."
+    }
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "27c08d980b7a290c8ba1619c586f851a1835ecba530840e9a2ebbf42cc451cf0",
+  "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
   "portalVerified": true,
-  "stagingVersion": "3b7b8d3f-e62e-4228-8868-ff45ab0d6bdb"
+  "stagingVersion": "8a7e55f6-0736-4224-8ec6-9e42baed88c2"
 }

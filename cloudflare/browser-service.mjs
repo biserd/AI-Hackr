@@ -162,7 +162,14 @@ export class BrowserService {
     if (body.gotoOptions) { onlyKeys(body.gotoOptions, ['waitUntil','timeout']); if (!['load','domcontentloaded','networkidle0','networkidle2'].includes(body.gotoOptions.waitUntil ?? 'networkidle2')) reject('INVALID_INPUT','Unsupported page wait condition.'); options.waitUntil = body.gotoOptions.waitUntil ?? 'networkidle2'; options.timeout = integer(body.gotoOptions.timeout,30000,45000,'Page timeout',1000); }
     const payload = { ...body, url: url.href, gotoOptions: options, rejectResourceTypes: ['image','media','font'], userAgent };
     delete payload.browser;
-    if (body.waitForSelector && (typeof body.waitForSelector !== 'string' || body.waitForSelector.length > 200)) reject('INVALID_INPUT','Use a bounded CSS wait selector.');
+    if (body.waitForSelector !== undefined) {
+      const selector = body.waitForSelector;
+      if (typeof selector !== 'string' || !selector.trim() || selector.length > 200) {
+        reject('INVALID_INPUT','Use a nonempty CSS selector of at most 200 characters.');
+      }
+      // The public API accepts a string. Both Browser Run transports expect an object.
+      payload.waitForSelector = { selector };
+    }
     const units=action==='json'?5:1,operation=operationName??(action==='json'?'extract':action==='links'?'map':'scrape');
     const started=await this.begin(operation,payload,units);if(started.cached)return started.cached;
     let result;

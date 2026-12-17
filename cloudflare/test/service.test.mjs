@@ -94,3 +94,43 @@ test('concurrent crawl submissions cannot exceed admission through async interle
   await assert.rejects(()=>service.createCrawl({url:'https://example.com',limit:1}),{code:'RATE_LIMITED'});
   resume();await first;
 });
+
+test('scrape keeps the string API and sends Cloudflare selector objects for each format',async()=>{
+  const received=[];
+  const {service}=setup({BROWSER:{quickAction:async(action,payload)=>{
+    received.push({action,payload});
+    return Response.json({success:true,result:action==='links'?['https://example.com/']:'Test page'});
+  }}});
+  for (const [format,action,selector] of [['markdown','markdown','main'],['html','content','#rendered:not(:empty)'],['links','links','a'.repeat(200)]]) {
+    const input={url:'https://example.com/',formats:[format],waitForSelector:selector};
+    const response=await routeGateway(request('/v2/scrape',input),env,service);
+    assert.equal(response.status,200);
+    const sent=received.at(-1);
+    assert.equal(sent.action,action);
+    assert.deepEqual(sent.payload.waitForSelector,{selector});
+    assert.deepEqual(sent.payload.gotoOptions,{waitUntil:'networkidle2',timeout:30000});
+  }
+  const plain=await routeGateway(request('/v2/scrape',{url:'https://example.com/'}),env,service);
+  assert.equal(plain.status,200);
+  assert.equal(received.length,4);
+  assert.equal(Object.hasOwn(received.at(-1).payload,'waitForSelector'),false);
+});
+
+test('selector validation rejects blank, invalid and oversized values before billing or browser work',async()=>{
+  const {service}=setup();
+  let starts=0;
+  service.begin=async()=>{starts++;throw Error('Unexpected reservation');};
+  for (const waitForSelector of [null,0,false,'','   ',[],{selector:'main'},'m'.repeat(201)]) {
+    await assert.rejects(service.page('markdown',{url:'https://example.com/',waitForSelector}),{code:'INVALID_INPUT'});
+  }
+  assert.equal(starts,0);
+});
+
+test('REST fallback sends the same wait selector to Browser Run',async()=>{
+  const {service,requests}=setup();
+  const input={url:'https://example.com/',waitForSelector:'#article'};
+  await service.page('markdown',input);
+  const post=requests.find(r=>r.url.endsWith('/browser-run/markdown'));
+  assert.deepEqual(JSON.parse(post.init.body).waitForSelector,{selector:'#article'});
+  assert.equal(input.waitForSelector,'#article');
+});
