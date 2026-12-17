@@ -6,6 +6,11 @@ The homepage targets the product category “web scraping API” and “AI agent
 | --- | --- | --- |
 | URL to Markdown API (Python and Node.js file export) | /docs/url-to-markdown-api | /docs/scrape |
 | Website to Markdown API (cURL and RAG evaluation) | /blog/website-to-markdown-api | /docs/url-to-markdown-api |
+| HTML to Markdown API (saved markup or URL) | /docs/html-to-markdown-api | /tools/html-to-markdown |
+| Webpage to Markdown API (JavaScript rendering) | /docs/webpage-to-markdown-api | /docs/scrape |
+| Markdown scraper API (multiple known URLs) | /docs/markdown-scraper-api | /docs/crawl |
+| How should I choose a URL-to-Markdown API for RAG? | /docs/how-to-choose-a-url-to-markdown-api-for-rag | /blog/web-data-for-rag |
+| Convert webpage to Markdown (no code) | /docs/convert-webpage-to-markdown | /tools/website-to-markdown |
 | Scrape, map and crawl | /docs/crawl and /docs/map | /blog/scrape-vs-crawl-vs-map |
 | Web data for RAG | /use-cases/rag | /blog/web-data-for-rag |
 | JSON extraction | /use-cases/data-extraction and /docs/extract | /blog/structured-data-extraction |
