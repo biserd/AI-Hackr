@@ -6,13 +6,15 @@ import {sourceDigest} from './source-digest.mjs';
 const out=new URL('../../dist/public/',import.meta.url),origin='https://aihackr.com';
 const catalogue=[{path:'/'},...pages],html=new Map(),titles=new Set(),descriptions=new Set(),report={checkedAt:new Date().toISOString(),sourceDigest:await sourceDigest(),passed:false,pages:[],limitations:['Static/source validation does not establish search-engine indexing, rankings, Core Web Vitals or a fresh visual browser review.']};
 for(const item of catalogue)html.set(item.path,await readFile(new URL(item.path==='/'?'index.html':'.'+item.path+'.html',out),'utf8'));
-const files=new Set(['/style.css','/marketing.css','/growth.css','/growth.mjs','/lab.mjs','/openapi.json','/app.mjs','/account.mjs','/content.mjs','/dashboard','/docs-search.json','/robots.txt','/sitemap.xml','/rss.xml','/assets/aihackr-mark.svg','/assets/aihackr-wordmark.svg','/assets/social-card.png','/api/capabilities']);
+const files=new Set(['/style.css','/marketing.css','/growth.css','/growth.mjs','/analytics.mjs','/lab.mjs','/openapi.json','/app.mjs','/account.mjs','/content.mjs','/dashboard','/docs-search.json','/robots.txt','/sitemap.xml','/rss.xml','/assets/aihackr-mark.svg','/assets/aihackr-wordmark.svg','/assets/social-card.png','/api/capabilities']);
 const connections=await readFile(new URL('connections.html',out),'utf8');
 assert.match(connections,/<meta name="robots" content="noindex">/);
 files.add('/connections');
 const hashes=JSON.parse(await readFile(new URL('csp-hashes.json',out),'utf8'));
 for(const item of catalogue){
   const text=html.get(item.path),title=text.match(/<title>(.*?)<\/title>/)?.[1],description=text.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  assert.equal(text.split('<script type="module" src="/analytics.mjs"></script>').length,2,'Consent loader missing or repeated: '+item.path);
+  assert(!text.includes('googletagmanager.com/gtag'),'Tag must never be loaded directly on '+item.path);
   assert(title?.length>10&&title.length<95,'Useful title: '+item.path);assert(description?.length>=70&&description.length<=180,'Useful description: '+item.path);assert(!titles.has(title),'Duplicate title');assert(!descriptions.has(description),'Duplicate description');titles.add(title);descriptions.add(description);
   assert.equal([...text.matchAll(/<h1(?:\s[^>]*)?>/g)].length,1,'One H1: '+item.path);
   assert(text.includes(`<link rel="canonical" href="${origin+item.path}">`),'Canonical: '+item.path);assert(!text.includes('content="noindex'),'Unexpected noindex');

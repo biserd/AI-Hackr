@@ -59,3 +59,15 @@ body{color:var(--ink)}
 .code-note,.code-card>div{color:#45583c}
 .demo button[type=submit]{white-space:nowrap}
 @media(max-width:600px){.launch{padding-top:24px;gap:20px}.launch small{display:block}.launch .hero-actions{margin-top:18px}.launch h1{margin:14px 0}.demo pre{height:196px}.demo input{font-size:16px}}
+
+/* Equal choices, no modal or focus trap. */
+.site-footer .analytics-settings{background:none;border:0;color:inherit;font:inherit;padding:0;text-decoration:underline;text-underline-offset:3px}
+.analytics-choice{position:fixed;inset:auto 16px max(16px,env(safe-area-inset-bottom)) auto;z-index:50;max-width:450px;max-height:65vh;overflow:auto;display:grid;gap:12px;padding:18px 20px;background:#fff;color:#24241f;border:1px solid #d9dacd;border-radius:10px;box-shadow:0 6px 30px #27261a20;font-size:16px;line-height:1.45;text-align:left}
+.analytics-choice[hidden]{display:none}
+.analytics-choice strong{font-size:18px}
+.analytics-choice p{margin:4px 0 0;color:#424637;font-size:15px}
+.analytics-choice a{color:#a03912;text-decoration:underline;text-underline-offset:3px}
+.analytics-actions{display:flex;gap:10px}
+.analytics-actions button{flex:1;min-height:44px;border:1px solid #b9beaf;border-radius:6px;background:#fafaf8;color:#24241f;font-weight:650}
+.analytics-actions button:hover,.analytics-actions button:focus-visible{border-color:#b43b11;background:#fff5ee}
+@media(max-width:520px){.analytics-choice{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));padding:14px 16px;gap:10px}}

@@ -22,6 +22,17 @@ const rss=await get('/rss.xml');assert.equal(rss.status,200);assert.match(rss.he
 const search=await get('/docs-search.json');assert.equal(search.status,200);assert.equal((await search.json()).length,docs.length);report.checks.discoveryFeedsAndSearch={passed:true};
 for(const path of ['/assets/aihackr-mark.svg','/assets/aihackr-wordmark.svg','/assets/social-card.png','/marketing.css','/content.mjs']){const response=await get(path);assert.equal(response.status,200,path);const actual=Buffer.from(await response.arrayBuffer()),expected=await readFile(new URL('.'+path,directory));if(/\.(md|css|mjs|svg)$/.test(path))assert.equal(actual.toString('utf8').replaceAll('\r\n','\n'),expected.toString('utf8').replaceAll('\r\n','\n'),path);else assert.deepEqual(actual,expected,path);}
 report.checks.brandAssets={passed:true};
+const loader=await get('/analytics.mjs');
+assert.equal(loader.status,200);
+assert.equal(await loader.text(),await readFile(new URL('analytics.mjs',directory),'utf8'));
+const measurement=await get('/analytics/frame');
+assert.equal(measurement.status,production?200:404);
+assert.match(measurement.headers.get('x-robots-tag'),/noindex/);
+if(production){
+  assert.match(measurement.headers.get('content-security-policy'),/frame-ancestors 'self'/);
+  assert.match(await measurement.text(),/src="\/analytics\.mjs"/);
+}
+report.checks.analyticsBoundary={passed:true,frameStatus:measurement.status};
 assert.equal((await get('/api/session')).status,401);assert.equal((await get('/api/keys')).status,401);assert.equal((await get('/api/capabilities')).headers.get('x-robots-tag'),'noindex');report.checks.privateRoutes={passed:true};
 const tagged=await get('/blog?utm_source=verification');assert.equal(tagged.status,200);assert((await tagged.text()).includes('href="https://aihackr.com/blog"'));report.checks.queryCanonical={passed:true};
 report.passed=true;await mkdir(new URL('../reports/',import.meta.url),{recursive:true});await writeFile(new URL(production?'../reports/site-production.json':'../reports/site-staging.json',import.meta.url),JSON.stringify(report,null,2)+'\n');console.log('PASS live '+report.pages.length+' pages, source parity, CSP, aliases, real 404, index controls, feeds, search index, assets and private-route guards.');
