@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-17T16:53:37.442Z",
+  "checkedAt": "2026-12-18T12:18:45.325Z",
   "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
   "engine": "cloudflare-browser-run",
   "checks": {
@@ -44,96 +44,51 @@
     "get_account"
   ],
   "persistenceAcrossWorkerRedeploy": true,
-  "redeployVerifiedAt": "2026-12-17T16:56:30.905Z",
-  "customerAccountGuardsVerifiedAt": "2026-12-17T16:56:37.265Z",
-  "selectorVerification": {
-    "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "checkedAt": "2026-12-17T16:53:57.508Z",
-    "passed": true,
-    "checks": [
-      {
-        "label": "main",
-        "format": "markdown",
-        "status": 200,
-        "credits": 1,
-        "heldAfter": 0,
-        "contentAndSourceVerified": true,
-        "passed": true
-      },
-      {
-        "label": "dynamic",
-        "format": "markdown",
-        "status": 200,
-        "credits": 1,
-        "heldAfter": 0,
-        "contentAndSourceVerified": true,
-        "replayExtraCharge": 0,
-        "passed": true
-      },
-      {
-        "label": "blank",
-        "format": "markdown",
-        "status": 400,
-        "credits": 0,
-        "heldAfter": 0,
-        "passed": true
-      },
-      {
-        "label": "object",
-        "format": "markdown",
-        "status": 400,
-        "credits": 0,
-        "heldAfter": 0,
-        "passed": true
-      },
-      {
-        "label": "too long",
-        "format": "markdown",
-        "status": 400,
-        "credits": 0,
-        "heldAfter": 0,
-        "passed": true
-      },
-      {
-        "label": "ordinary",
-        "format": "markdown",
-        "status": 200,
-        "credits": 1,
-        "heldAfter": 0,
-        "contentAndSourceVerified": true,
-        "passed": true
-      },
-      {
-        "label": "dynamic HTML",
-        "format": "html",
-        "status": 200,
-        "credits": 1,
-        "heldAfter": 0,
-        "contentAndSourceVerified": true,
-        "passed": true
-      },
-      {
-        "label": "links",
-        "format": "links",
-        "status": 200,
-        "credits": 1,
-        "heldAfter": 0,
-        "contentAndSourceVerified": true,
-        "passed": true
+  "redeployVerifiedAt": "2026-12-18T12:19:49.051Z",
+  "customerAccountGuardsVerifiedAt": "2026-12-18T12:19:51.399Z",
+  "analyticsVerification": {
+    "browserPreview": {
+      "mode": "preview",
+      "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
+      "checkedAt": "2026-12-18T12:17:29.444Z",
+      "checks": [
+        "No Google request before consent",
+        "Decline remembered across pages",
+        "One sanitized Google page view on consent",
+        "Returning visit, playground inputs excluded",
+        "Dashboard has no tag",
+        "Withdrawal clears GA cookies and stops future page views",
+        "Mobile, GPC, DNT and unavailable storage"
+      ],
+      "passed": true,
+      "pageView": {
+        "event": "page_view",
+        "page": "https://aihackr.com/docs/scrape",
+        "title": "Scrape API | AIHackr",
+        "tid": "G-LHF15DW6Z3",
+        "safe": true,
+        "hostname": "www.google-analytics.com"
       }
-    ],
-    "initialStagingVersion": "63e6ea09-0242-4a48-b2e3-fbea819044c5",
-    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154"
+    },
+    "staging": {
+      "mode": "staging",
+      "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
+      "checkedAt": "2026-12-18T12:18:39.399Z",
+      "checks": [
+        "Staging excludes GA and denies the measurement frame"
+      ],
+      "passed": true
+    }
   },
   "billing": {
     "checkedAt": "2026-12-17T16:56:34.866Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
+    "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
     "passed": true,
     "livemode": false,
-    "evidenceMode": "mixed",
-    "inheritedFromCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421",
-    "evidenceBasis": "Fresh staging checks cover selector handling and credit settlement, extraction, crawl settlement and cancellation, invalid webhook rejection, existing sandbox grants, duplicate reconciliation and portal session creation. The unchanged Stripe checkout, paid invoice creation and hosted portal controls retain the December 12 sandbox evidence. No new payment or plan change.",
+    "evidenceMode": "inherited",
+    "inheritedFromCommit": "d985b31dcc7a6472d0e950c5e8d743629385749c",
+    "evidenceBasis": "Inherited only for unchanged signed-in customer, OAuth and Stripe workflows. Public opt-in, cookie notice, public page assets and the standalone measurement route are covered by fresh checks. Earlier transaction observations retain their original dates and digests.",
     "checks": {
       "checkout": {
         "passed": true,
@@ -189,12 +144,18 @@
         "heldAfter": 0,
         "passed": true
       }
+    },
+    "observedSourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
+    "priorBillingEvidence": {
+      "mode": "mixed",
+      "description": "Fresh staging checks cover selector handling and credit settlement, extraction, crawl settlement and cancellation, invalid webhook rejection, existing sandbox grants, duplicate reconciliation and portal session creation. The unchanged Stripe checkout, paid invoice creation and hosted portal controls retain the December 12 sandbox evidence. No new payment or plan change.",
+      "originCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421"
     }
   },
   "site": {
-    "checkedAt": "2026-12-17T16:56:41.663Z",
+    "checkedAt": "2026-12-18T12:19:55.534Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
+    "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -209,6 +170,10 @@
       },
       "brandAssets": {
         "passed": true
+      },
+      "analyticsBoundary": {
+        "passed": true,
+        "frameStatus": 404
       },
       "privateRoutes": {
         "passed": true
@@ -664,7 +629,7 @@
   "oauth": {
     "checkedAt": "2026-12-17T16:54:42.007Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
+    "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -710,12 +675,16 @@
         "passed": true
       }
     },
-    "redeployVersion": "8a7e55f6-0736-4224-8ec6-9e42baed88c2"
+    "redeployVersion": "8a7e55f6-0736-4224-8ec6-9e42baed88c2",
+    "observedSourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
+    "evidenceMode": "inherited",
+    "inheritedFromCommit": "d985b31dcc7a6472d0e950c5e8d743629385749c",
+    "evidenceBasis": "Inherited only for unchanged signed-in customer, OAuth and Stripe workflows. Public opt-in, cookie notice, public page assets and the standalone measurement route are covered by fresh checks. Earlier transaction observations retain their original dates and digests."
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-17T16:56:37.387Z",
+    "checkedAt": "2026-12-18T12:19:51.908Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
+    "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
     "passed": true,
     "checks": {
       "discovery": {
@@ -762,7 +731,7 @@
     "checkedAt": "2026-12-17T16:56:34.864Z",
     "passed": true,
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
+    "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
     "livemode": false,
     "checks": {
       "login": {
@@ -804,10 +773,14 @@
       "logout": {
         "passed": true
       }
-    }
+    },
+    "observedSourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
+    "evidenceMode": "inherited",
+    "inheritedFromCommit": "d985b31dcc7a6472d0e950c5e8d743629385749c",
+    "evidenceBasis": "Inherited only for unchanged signed-in customer, OAuth and Stripe workflows. Public opt-in, cookie notice, public page assets and the standalone measurement route are covered by fresh checks. Earlier transaction observations retain their original dates and digests."
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
+  "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
   "portalVerified": true,
-  "stagingVersion": "8a7e55f6-0736-4224-8ec6-9e42baed88c2"
+  "stagingVersion": "3c8f633b-9230-4db2-8691-bf0acabef29e"
 }

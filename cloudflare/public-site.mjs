@@ -1,11 +1,17 @@
 import {pages} from '../content/manifest.mjs';
 const routes=new Map([['/','/index.html'],['/dashboard','/dashboard.html'],['/connections','/connections.html'],['/reviewer','/reviewer.html'],...pages.map(p=>[p.path,p.path+'.html'])]);
-const files=new Map(['/growth.css','/growth.mjs','/lab.mjs','/openapi.json','/app.mjs','/account.mjs','/style.css','/content.mjs','/marketing.css','/dashboard.mjs','/dashboard.css','/connections.mjs','/reviewer.mjs','/oauth.mjs','/oauth.css','/aihackr-plugin.zip','/docs-search.json','/robots.txt','/sitemap.xml','/rss.xml','/assets/aihackr-wordmark.svg','/assets/aihackr-mark.svg','/assets/social-card.png'].map(path=>[path,path]));
+const files=new Map(['/growth.css','/growth.mjs','/analytics.mjs','/lab.mjs','/openapi.json','/app.mjs','/account.mjs','/style.css','/content.mjs','/marketing.css','/dashboard.mjs','/dashboard.css','/connections.mjs','/reviewer.mjs','/oauth.mjs','/oauth.css','/aihackr-plugin.zip','/docs-search.json','/robots.txt','/sitemap.xml','/rss.xml','/assets/aihackr-wordmark.svg','/assets/aihackr-mark.svg','/assets/social-card.png'].map(path=>[path,path]));
 const aliases=new Map([['/index.html','/'],['/dashboard.html','/dashboard'],['/web-data','/'],['/web-data/','/'],...pages.map(p=>[p.path+'.html',p.path])]);
 const baseCsp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 export async function publicSite(request,env){
   if(!['GET','HEAD'].includes(request.method))return null;
   const url=new URL(request.url),path=url.pathname,stage=url.hostname!=='aihackr.com';
+  // Google runs only in this empty, non-indexable production document.
+  // Keep the site's existing CSP intact, including on the public playground.
+  if(path==='/analytics/frame'&&!stage&&url.protocol==='https:'&&!url.search){
+    const csp="default-src 'none'; script-src 'self' https://www.googletagmanager.com; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; img-src https://*.google-analytics.com https://*.googletagmanager.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
+    return new Response(request.method==='HEAD'?null:'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Analytics</title><script type="module" src="/analytics.mjs"></script></head><body></body></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':csp,'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'}});
+  }
   if(path==='/.well-known/openai-apps-challenge'){
     const asset=await env.ASSETS.fetch(new URL(path,url));
     return new Response(request.method==='HEAD'?null:asset.body,{status:asset.status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=60','X-Robots-Tag':'noindex'}});
