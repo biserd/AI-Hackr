@@ -8,16 +8,17 @@ import {DurableObject,WorkerEntrypoint} from 'cloudflare:workers';
 import {BrowserService,engineName} from './browser-service.mjs';
 import {capabilities,routeGateway} from './gateway.mjs';
 import {handleMcp,handlePublicMcp} from './mcp.mjs';
-import {errorResponse,json,reject} from './policy.mjs';
-import {AccountService,authRoute,cookie,rpcResult,SESSION_COOKIE} from './accounts.mjs';
+import {bearer,errorResponse,json,reject} from './policy.mjs';
+import {AccountService,authRoute,cookie,directoryCall,rpcResult,SESSION_COOKIE} from './accounts.mjs';
 import {customerGateway} from './customer-gateway.mjs';
 import {operationContext} from './operations.mjs';
 import {digest} from './accounts.mjs';
 import {billingWebhook,billingConfig} from './billing.mjs';
 import {PLANS,FREE_MONTHLY_CREDITS} from './plans.mjs';
 import {OAuthService} from './oauth-service.mjs';
-import {resourceMetadata,oauthChallenge} from './oauth-config.mjs';
+import {resourceMetadata,oauthChallenge,oauthResource} from './oauth-config.mjs';
 import {activationReport,firstScrapes} from './activation.mjs';
+import {isMuseConnection} from './muse-policy.mjs';
 
 export class BrowserWorkspace extends DurableObject {
   constructor(ctx,env){super(ctx,env);this.gate=new WorkspaceGate();}
@@ -46,7 +47,12 @@ export class BrowserWorkspace extends DurableObject {
       const key=request.headers.get('Idempotency-Key');
       if(key){if(!/^[A-Za-z0-9_-]{16,128}$/.test(key))reject('INVALID_INPUT','Use an idempotency key of 16–128 letters, digits, underscores or hyphens.');id=await digest(key);}
       const channel=mcp?'mcp':identity.kind==='key'?'rest':'playground';
-      return await channelContext.run(mcp?{channel,client:clientGroup(identity)}:channel,()=>operationContext.run(id,()=>routeGateway(request,this.env,service,{authenticated:true,mcp:req=>handleMcp(req,this.env,this.ctx,service,identity,undefined,this.gate)})));}
+      const transient=isMuseConnection(identity);
+      const channelDetails=mcp?{channel,client:clientGroup(identity),transient}:channel;
+      if(transient){
+        channelDetails.verifyAccess=async()=>Boolean(await directoryCall(this.env,'oauthValidate',bearer(request.headers),oauthResource(this.env)));
+      }
+      return await channelContext.run(channelDetails,()=>operationContext.run(id,()=>routeGateway(request,this.env,service,{authenticated:true,mcp:req=>handleMcp(req,this.env,this.ctx,service,identity,undefined,this.gate)})));}
     finally{if(!mcp)this.gate.release();}
   }
   async alarm(){
@@ -58,7 +64,13 @@ export class AccountDirectory extends DurableObject {
   constructor(ctx,env){super(ctx,env);this.accounts=new AccountService(ctx.storage,{send:message=>env.EMAIL.send(message),globalLimit:Number(env.DAILY_PAGE_LIMIT??1000),monthlyFreeCredits:FREE_MONTHLY_CREDITS});this.oauth=new OAuthService(ctx.storage,this.accounts,env);}
   async start(email,ip,previous){return rpcResult(()=>this.accounts.start(email,ip,previous));}
   async verify(challenge,code){return rpcResult(()=>this.accounts.verify(challenge,code));}
-  async reviewerLogin(email,password,ip){return rpcResult(()=>this.accounts.reviewerLogin(email,password,ip,this.env.REVIEWER_LOGIN_HASH,this.env.REVIEWER_LOGIN_EXPIRES_AT));}
+  async reviewerLogin(email,password,ip){
+    const muse=email==='muse-review@aihackr.com';
+    return rpcResult(()=>this.accounts.reviewerLogin(email,password,ip,
+      muse?this.env.MUSE_REVIEWER_LOGIN_HASH:this.env.REVIEWER_LOGIN_HASH,
+      muse?this.env.MUSE_REVIEWER_LOGIN_EXPIRES_AT:this.env.REVIEWER_LOGIN_EXPIRES_AT,
+      muse?'muse':'openai'));
+  }
   async authenticate(token,kind){return rpcResult(()=>this.accounts.authenticate(token,kind));}
   async logout(token){return rpcResult(()=>this.accounts.logout(token));}
   async keys(userId){return rpcResult(()=>this.accounts.keys(userId));}
