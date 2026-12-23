@@ -1,18 +1,18 @@
 import {reject} from './policy.mjs';
 
-// Only a validated OAuth grant whose registered redirect is on Meta's agent
-// origin receives the Muse-specific behavior. Do not trust client names.
-export const MUSE_ORIGIN = 'https://agent.meta.ai';
+// Apply the same restricted policy to the three callback origins specified by
+// Muse Developer Platform, including its credential validation flow.
+const MUSE_ORIGINS = new Set(['https://agent.meta.ai', 'https://muse.ai', 'https://platform.muse.ai']);
 export const MUSE_SCOPES = new Set(['account:read', 'web:read', 'offline_access']);
 export const MUSE_TOOLS = new Set(['get_account', 'get_url_markdown', 'get_url_json', 'scrape_url_elements']);
 
 export function isMuseRedirect(redirect) {
-  try { return new URL(redirect).origin === MUSE_ORIGIN; }
+  try { return MUSE_ORIGINS.has(new URL(redirect).origin); }
   catch { return false; }
 }
 
 export function isMuseConnection(identity) {
-  return identity?.kind === 'oauth' && identity.oauthOrigin === MUSE_ORIGIN;
+  return identity?.kind === 'oauth' && MUSE_ORIGINS.has(identity.oauthOrigin);
 }
 
 const metaDomains = ['facebook.com', 'fb.com', 'fb.me', 'fbcdn.net', 'fbsbx.com',
