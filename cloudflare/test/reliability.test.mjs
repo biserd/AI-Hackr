@@ -96,6 +96,51 @@ test('abandoned hold is released, later success records recovery, idle alarm sle
   assert.equal(t.units30,1);
 });
 
+test('idle alarms never rearm a fallback and retained results wake only at expiry',async t=>{
+  const {begin,restart,storage}=await fixture();
+  const alarms=t.mock.method(storage,'setAlarm',storage.setAlarm.bind(storage));
+  // Simulate an already-fired alarm on a cold workspace and then a stale
+  // scheduled wakeup left over from the former fallback behavior.
+  await restart().cleanup();
+  storage.alarm=Date.now()+120000;
+  await restart().cleanup();
+  assert.equal(alarms.mock.callCount(),0);
+  assert.equal(await storage.getAlarm(),null);
+
+  const {id}=await begin();
+  await restart().completeOperation(id,{ok:true},1,20);
+  const expiresAt=(await storage.get('operation:'+id)).expiresAt;
+  assert.equal(await storage.getAlarm(),expiresAt);
+  await storage.deleteAlarm();
+  const previous=alarms.mock.callCount();
+  await restart().cleanup();
+  assert.equal(alarms.mock.callCount(),previous+1);
+  assert.equal(alarms.mock.calls.at(-1).arguments[0],expiresAt);
+  await restart().cleanup();
+  assert.equal(alarms.mock.callCount(),previous+1);
+  t.mock.method(Date,'now',()=>expiresAt+1);
+  await storage.deleteAlarm();
+  await restart().cleanup();
+  assert.equal(await storage.getAlarm(),null);
+  assert.equal(await restart().readOutput(id),null);
+});
+
+test('settling the last transient or failed operation cancels its recovery alarm',async()=>{
+  const {begin,restart,storage}=await fixture();
+  const transient=await channelContext.run({channel:'mcp',client:'other',transient:true},()=>restart().begin('scrape',{url:'https://example.org/'},1));
+  assert(await storage.getAlarm());
+  await restart().completeOperation(transient.id,{ok:true},1,20);
+  assert.equal(await storage.getAlarm(),null);
+  assert.equal(await storage.get('operation:'+transient.id),undefined);
+
+  const first=await begin(),second=await begin();
+  const wake=await storage.getAlarm();
+  await restart().failOperation(first.id,{code:'INTERRUPTED'});
+  assert.equal(await storage.getAlarm(),wake);
+  await restart().failOperation(second.id,{code:'INTERRUPTED'});
+  assert.equal(await storage.getAlarm(),null);
+});
+
 test('transient provider error backs off and a new instance retains the crawl',async()=>{
   const {begin,restart,storage,summary,totals}=await fixture();
   const {id}=await begin('crawl');
