@@ -65,6 +65,8 @@ export class AccountDirectory extends DurableObject {
   async start(email,ip,previous){return rpcResult(()=>this.accounts.start(email,ip,previous));}
   async verify(challenge,code){return rpcResult(()=>this.accounts.verify(challenge,code));}
   async reviewerLogin(email,password,ip){
+    if(email==='muse-review-2@aihackr.com')return rpcResult(()=>this.accounts.reviewerLogin(email,password,ip,
+      this.env.MUSE_REVIEWER_2_LOGIN_HASH,this.env.MUSE_REVIEWER_2_LOGIN_EXPIRES_AT,'muse-2'));
     const muse=email==='muse-review@aihackr.com';
     return rpcResult(()=>this.accounts.reviewerLogin(email,password,ip,
       muse?this.env.MUSE_REVIEWER_LOGIN_HASH:this.env.REVIEWER_LOGIN_HASH,
