@@ -1,3 +1,4 @@
+import {reason} from './diagnostics.mjs';
 import {boundedJson,json,onlyKeys,reject} from './policy.mjs';
 import {authorized} from './gateway.mjs';
 import {directoryCall,digest} from './accounts.mjs';
@@ -47,6 +48,12 @@ export async function note(tx,id,event,at,extra={}){
     const {channel,operation,units}=extra;
     const day=date(at), d=m.days[day]??={};
     const add=(key,n=1)=>d[key]=(d[key]??0)+n;
+    if(!units){
+      const source=['mcp','rest','playground'].includes(channel)?channel:'unknown';
+      const kind=['scrape','crawl','map','extract'].includes(operation)?operation:'unknown';
+      add('failure_'+source+'_'+kind+'_'+reason(extra.failure)+'_count');
+      if(!m.milestones.success)m.milestones.failedBeforeSuccess??=at;
+    }
     add('attempts');
     add(operation+'Attempts');
     if(Number.isFinite(extra.browserMs)&&extra.browserMs>=0){
@@ -118,7 +125,10 @@ export async function aggregate(accounts,{after,excludeEmails,asOf}){
   for(const [key,user] of users){
     if(!user?.email||user.id===reviewer||user.email.endsWith('@aihackr.com')||excluded.has(emailIdentity(user.email))||user.createdAt>asOf)continue;
     add('accounts');
-    const id=key.slice(5),m=await storage.get('metrics:'+id),b=(await storage.get('credits:'+id))?.billing;
+    const id=key.slice(5),m=await storage.get('metrics:'+id),state=await storage.get('credits:'+id),b=state?.billing;
+    const held=(state?.grants??[]).reduce((sum,grant)=>sum+(grant.held??0),0);
+    add('heldCredits',held);
+    if(held)add('accountsWithHolds');
     if(user.createdAt>asOf-30*DAY)add('newAccounts');
     if(b?.status==='active'&&!b.hold){add('subscribers');add('mrrCents',b.monthlyAmount??0);add(b.plan+'Active');}
     if(!m)continue;
@@ -127,12 +137,15 @@ export async function aggregate(accounts,{after,excludeEmails,asOf}){
     if(first.registered){
       if(first.success&&first.success-first.registered<=30*60000)add('withinHalfHour');
       add('observedRegistrations');
+      if(first.failedBeforeSuccess){
+        add('failedBeforeSuccess');
+        if(first.success)add('recoveredAfterFailure');
+      }
       if(first.success){latency.push(first.success-first.registered);add('activated');if(first.success-first.registered<=60000)add('withinMinute');}
       if(first.paid)add('paidCohort');
     }
     if(m.consent){
       add('optedIn');
-      const state=await storage.get('credits:'+id);
       const free=state?.grants.find(g=>g.id==='free:'+date(asOf).slice(0,7));
       const valid=(state?.grants??[]).filter(g=>!g.revoked&&(!g.expiresAt||g.expiresAt>asOf)&&(!g.startsAt||g.startsAt<=asOf));
       const preview=lifecycle(m,{freeUsed:free?.spent??0,available:free?valid.reduce((n,g)=>n+g.total-g.spent-g.held,0):1200,held:valid.some(g=>g.held),billing:b??{}},user.createdAt,asOf);

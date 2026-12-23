@@ -11,15 +11,21 @@ const mf=new Miniflare(convertV4MiniflareOptions({
     {type:'ESModule',path:fileURLToPath(new URL('../reports/bundle/preview.mjs',import.meta.url)),contents:
       `import gateway,{AccountDirectory as Directory,BrowserWorkspace as Workspace} from './worker.js';
       export * from './worker.js';
-      let lastCode;
+      let lastCode,active=0,peak=0;
       export class AccountDirectory extends Directory {
         constructor(ctx,env){super(ctx,{...env,EMAIL:{send:async message=>{lastCode=message.text.match(/[0-9]{8}/)[0]}}});}
       }
       export class BrowserWorkspace extends Workspace {
-        constructor(ctx,env){super(ctx,{...env,BROWSER:{quickAction:async()=>Response.json({success:true,result:'# Preview page'},{headers:{'X-Browser-Ms-Used':'875'}})}});}
+        constructor(ctx,env){super(ctx,{...env,BROWSER:{quickAction:async(action,body)=>{
+          peak=Math.max(peak,++active);
+          await new Promise(resolve=>setTimeout(resolve,120));
+          active--;
+          if(body.url.endsWith('/invalid'))return Response.json({success:false},{status:422});
+          return Response.json({success:true,result:'# Preview page'},{headers:{'X-Browser-Ms-Used':'875'}});}}});}
       }
       export default {fetch(req,env,ctx){
         const r=new Request(req);r.headers.set('host',new URL(r.url).host);
+        if(new URL(r.url).pathname==='/test/peak')return Response.json(peak);
         if(new URL(r.url).pathname==='/test/inbox')return new Response(lastCode);
         return gateway.fetch(r,env,ctx);
       }}`},
@@ -61,6 +67,10 @@ try{
   const sign=await post('/auth/start',{email:'fixture@example.org'});
   assert.equal(sign.status,200,await sign.text());
   const code=await (await mf.dispatchFetch(origin+'/test/inbox')).text();
+  const again=await post('/auth/start',{email:'fixture@example.org'});
+  assert.equal(again.status,429);assert(Number(again.headers.get('retry-after'))>10);
+  const wrong=await sessionPost('/auth/verify',{code:code==='00000000'?'11111111':'00000000'},sign.headers.get('set-cookie').split(';')[0]);
+  assert.equal(wrong.status,401);assert.match(await wrong.text(),/latest code/);
   const verify=await sessionPost('/auth/verify',{code},sign.headers.get('set-cookie').split(';')[0]);
   assert.equal(verify.status,200,await verify.text());
   const cookie=verify.headers.get('set-cookie').split(';')[0];
@@ -108,6 +118,16 @@ try{
   const callTool=(token,name,args)=>mf.dispatchFetch(resource,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json',accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:42,method:'tools/call',params:{name,arguments:args}})});
   const read=await callTool(access_token,'get_url_markdown',{url:'https://fixtures.aihackr.com/'});
   assert.equal(read.status,200);assert.match(await read.text(),/Preview page/);
+  await Promise.all(Array.from({length:7},async(_,i)=>{
+    const res=await callTool(access_token,'get_url_markdown',{url:'https://fixtures.aihackr.com/burst-'+i});
+    assert.equal(res.status,200);assert.match(await res.text(),/Preview page/);
+  }));
+  const peak=await (await mf.dispatchFetch(origin+'/test/peak')).json();
+  assert.equal(peak,3,'provider concurrency '+peak);
+  const failed=await mf.dispatchFetch(origin+'/v2/scrape',{headers:{...headers,'idempotency-key':randomUUID()},method:'POST',body:JSON.stringify({url:'https://fixtures.aihackr.com/invalid'})});
+  assert.equal(failed.status,400);
+  const balance=await (await mf.dispatchFetch(origin+'/api/session',{headers:{cookie}})).json();
+  assert.equal(balance.usage.used,9);assert.equal(balance.usage.held,0);
   const refresh=await token({grant_type:'refresh_token',refresh_token});
   assert.equal(refresh.status,200);const fresh=await refresh.json();
   const connections=await (await mf.dispatchFetch(origin+'/oauth/connections',{headers:{cookie}})).json();
@@ -115,7 +135,11 @@ try{
   assert.equal(disconnected.status,200);
   assert.equal((await callTool(fresh.access_token,'get_account',{})).status,401);
   const end=await (await post('/api/internal/growth',{},true)).json();
-  assert.equal(end.totals.mcp30,1);assert.equal(end.totals.mcpConnected,1);assert.equal(end.totals.repeat,1);
+  assert.equal(end.totals.mcp30,8);
+  assert.equal(end.totals.units30,9);
+  assert.equal(end.totals.failure_rest_scrape_PROVIDER_INPUT_count30,1);
+  console.log('PASS sign-in retry, seven concurrent MCP calls, credit and failure accounting');
+  assert.equal(end.totals.mcpConnected,1);assert.equal(end.totals.repeat,1);
   console.log('PASS synthetic OAuth registration, consent, PKCE, MCP read, repeat use, refresh and disconnect');
   console.log('PASS Worker bundle with SQLite objects, public MCP initialize and nine tools, all calls protected, OAuth metadata, credential guards, signal and operator reporting');
 }finally{await mf.dispose();}

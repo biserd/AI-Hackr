@@ -1,6 +1,6 @@
+import {bindEmailCode} from './email-code.mjs';
 const $=id=>document.getElementById(id);
 export let currentSession=null;
-let challenge=false;
 export async function request(path,{body,method=body?'POST':'GET',headers={}}={}){
   const response=await fetch(path,{method,credentials:'same-origin',headers:{...(body&&typeof body!=='string'?{'Content-Type':'application/json'}:{}),...headers},body:body?(typeof body==='string'?body:JSON.stringify(body)):undefined});
   const data=await response.json();if(!response.ok)throw new Error(data.error?.message??data.error_description??'Please try again.');return data;
@@ -12,14 +12,7 @@ export async function refreshSession(){
   window.dispatchEvent(new Event('aihackr-oauth-session'));return currentSession;
 }
 function showError(error){$('oauth-error').textContent=error.message;}
-function resetLogin(){challenge=false;$('oauth-email').disabled=false;$('oauth-code').value='';$('oauth-code').required=false;$('oauth-code-step').hidden=true;$('oauth-change-email').hidden=true;$('oauth-login-submit').textContent='Continue with email →';}
-$('oauth-change-email').onclick=resetLogin;
-$('oauth-login-form').onsubmit=async event=>{
-  event.preventDefault();$('oauth-login-submit').disabled=true;$('oauth-error').textContent='';
-  try{if(!challenge){await request('/auth/start',{body:{email:$('oauth-email').value.trim()}});challenge=true;$('oauth-email').disabled=true;$('oauth-code-step').hidden=false;$('oauth-code').required=true;$('oauth-change-email').hidden=false;$('oauth-login-submit').textContent='Verify and continue →';$('oauth-code').focus();}
-    else{await request('/auth/verify',{body:{code:$('oauth-code').value.trim()}});resetLogin();await refreshSession();}
-  }catch(error){showError(error);}finally{$('oauth-login-submit').disabled=false;}
-};
+bindEmailCode({oauth:true,onVerified:refreshSession});
 $('oauth-switch-account').onclick=async()=>{try{await request('/auth/logout',{body:{}});await refreshSession();}catch(error){showError(error);}};
 async function submitConsent(decision){
   if(!['approve','deny'].includes(decision))return;

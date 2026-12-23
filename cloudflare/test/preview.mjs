@@ -1,3 +1,4 @@
+import {consentPage} from '../oauth-page.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
@@ -56,6 +57,53 @@ try{
           audit.push([path+" "+width,scan.violations.map(x=>[x.id,x.nodes.length,x.nodes.map(n=>n.target),x.nodes[0].failureSummary.slice(-150)])]);
         }
       }
+    }
+  }
+  for(const width of [390,1440]){
+    for(const oauth of [false,true]){
+      const login=await context.newPage();
+      login.setDefaultTimeout(5000);
+      login.on('pageerror',e=>failures.push(e.message));
+      await login.setViewportSize({width,height:844});
+      await login.clock.install();
+      let sends=0;
+      await login.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+      await login.route(origin+'/auth/start',route=>{
+        assert.equal(route.request().postDataJSON().email,'fixture@example.org');
+        sends++;
+        return route.fulfill({json:{success:true}});
+      });
+      await login.route(origin+'/auth/verify',route=>route.fulfill({status:401,json:{error:{message:'Try the latest code.'}}}));
+      if(oauth)await login.route(origin+'/oauth/authorize',route=>route.fulfill({contentType:'text/html',body:consentPage({
+        clientName:'QA client',clientDomain:'example.org',redirectHost:'example.org',redirectUri:'https://example.org/finish',scope:[]
+      },'fixture-handle')}));
+      await login.goto(origin+(oauth?'/oauth/authorize':'/dashboard'));
+      if(!oauth)await login.click('#dashboard-sign-in');
+      const email=oauth?'#oauth-email':'#email',code=oauth?'#oauth-code':'#sign-in-code';
+      const submit=oauth?'#oauth-login-submit':'#auth-submit',resend=code+'-resend';
+      await login.fill(email,'fixture@example.org');
+      await login.click(submit);
+      await login.waitForSelector(resend);
+      assert(await login.isDisabled(resend));
+      assert.equal(await login.evaluate(()=>document.activeElement.id),code.slice(1));
+      await login.screenshot({path:decodeURIComponent(new URL((oauth?'oauth-':'signin-')+width+'.png',out).pathname).replace(/^\/([A-Z]:)/i,'$1')});
+      assert(await login.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      const scan=await new AxeBuilder({page:login}).include(oauth?'#oauth-login-form':'#connect-dialog').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+      audit.push(['login '+oauth+' '+width,scan.violations.map(x=>[x.id,x.nodes.map(n=>n.target)])]);
+      await login.fill(code,'12345678');
+      await login.click(submit);
+      await login.getByText('Try the latest code.').waitFor();
+      await login.clock.fastForward(61000);
+      await login.click(resend);
+      await login.getByText(/New code sent/).waitFor();
+      assert.equal(await login.inputValue(code),'');
+      assert.equal(sends,2);
+      assert(await login.isDisabled(resend));
+      assert.equal(await login.inputValue(email),'fixture@example.org');
+      if(oauth)assert.equal(await login.locator('[name=handle]').inputValue(),'fixture-handle');
+      await login.click(oauth?'#oauth-change-email':'#change-email');
+      assert(await login.isEnabled(email));assert(await login.isHidden(code));
+      await login.close();
     }
   }
   await page.goto(origin+'/#signup');

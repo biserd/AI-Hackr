@@ -11,6 +11,7 @@ class Storage{
   async put(key,value){if(typeof key==='object'){for(const[k,v]of Object.entries(key))this.data.set(k,structuredClone(v));}else this.data.set(key,structuredClone(value));}
   async delete(key){this.data.delete(key);}
   async list({prefix,startAfter='',limit=1000}){return new Map([...this.data].filter(([k])=>k.startsWith(prefix)&&k>startAfter).sort(([a],[b])=>a.localeCompare(b)).slice(0,limit).map(([k,v])=>[k,structuredClone(v)]));}
+  async getAlarm(){return null;}
   async setAlarm(){}
   transaction(action){const run=this.queue.then(async()=>{const before=structuredClone(this.data);try{return await action(this);}catch(error){this.data=before;throw error;}});this.queue=run.catch(()=>{});return run;}
 }

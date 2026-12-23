@@ -1,3 +1,4 @@
+import {problem,reason,targetReason} from './diagnostics.mjs';
 import {AsyncLocalStorage} from 'node:async_hooks';
 export const channelContext=new AsyncLocalStorage();
 import robotsParser from 'robots-parser';
@@ -9,7 +10,11 @@ import { ServiceError, reject, integer, validatePublicUrl, boundedText, onlyKeys
 const userAgent = 'AIHackr/0.3 (+https://aihackr.com/docs)';
 const origin = 'https://api.cloudflare.com/client/v4';
 export const engineName = 'cloudflare-browser-run';
-const terminal = status => ['completed', 'errored', 'cancelled_by_user', 'cancelled_due_to_timeout', 'cancelled_due_to_limits'].includes(status);
+const terminal = status => ['completed', 'errored', 'cancelled', 'cancelled_by_user', 'cancelled_due_to_timeout', 'cancelled_due_to_limits'].includes(status);
+async function wakeSoon(tx){
+  const next=Date.now()+15000;
+  if((await tx.getAlarm()??Infinity)>next)await tx.setAlarm(next);
+}
 export class BrowserService {
   constructor(env, storage, { fetcher = (...args) => fetch(...args), validateUrl = validatePublicUrl } = {}) {
     this.env = env; this.storage = storage; this.fetcher = fetcher; this.validateUrl = validateUrl; this.robots = new Map();
@@ -41,6 +46,7 @@ export class BrowserService {
       await tx.put('operation:'+id,{id,operation,url:payload.url,fingerprint,customerId:this.env.CUSTOMER_ID??null,status:'running',reserved:units,createdAt:Date.now(),expiresAt:Date.now()+7*86400000});
       await tx.put('history:'+String(Date.now()).padStart(13,'0')+':'+id,id);
       await tx.put('pending:'+id,id);
+      await wakeSoon(tx);
     });
     if(previous){
       if(previous.operation==='crawl'&&['scraping','completed'].includes(previous.status)){if(previous.expiresAt<=Date.now())reject('RESULT_EXPIRED','Result expired. Submit a new idempotency key.',410);return {id,cached:{success:true,id,url:`/v2/crawl/${id}`,engine:engineName}};}
@@ -48,15 +54,23 @@ export class BrowserService {
       if(previous.status==='failed')reject('PREVIOUS_REQUEST_FAILED','This request failed. Use a new idempotency key to retry.',409);
       reject('REQUEST_IN_PROGRESS','This request is already running. Check job history before retrying.',409);
     }
-    await this.storage.setAlarm(Date.now()+15000);
     try{
       if((this.openUntil??0)>Date.now())reject('ENGINE_UNAVAILABLE','Browser temporarily unavailable. Retry in one minute.',503);
       await this.reserve(operation==='crawl'?units:1);if(this.env.CUSTOMER_ID)await directoryCall(this.env,'creditReserve',this.env.CUSTOMER_ID,id,units,{operation,url:payload.url,channel:channelContext.getStore()??'unknown'});}
-    catch(error){await this.failOperation(id,error);throw error;}
+    catch(error){problem('admission',error.code);await this.failOperation(id,error);throw error;}
     return {id};
   }
   async finishCredits(op){
-    if(op.customerId&&!op.settled){await directoryCall(this.env,'creditSettle',op.customerId,op.id,op.charged??0,op.browserMs??null);op.settled=true;await this.storage.put('operation:'+op.id,op);}
+    if(op.customerId&&!op.settled){
+      try{
+        await directoryCall(this.env,'creditSettle',op.customerId,op.id,op.charged??0,op.browserMs??null,op.failure??null);
+      }catch(error){
+        // Admission can fail before the ledger creates a hold.
+        if(error.code!=='NOT_FOUND'||op.status!=='failed')throw error;
+      }
+      op.settled=true;
+      await this.storage.put('operation:'+op.id,op);
+    }
     await this.storage.delete('pending:'+op.id);
   }
   async completeOperation(id,result,charged,browserMs){
@@ -69,9 +83,9 @@ export class BrowserService {
   }
   async failOperation(id,error,browserMs){
     const op=await this.storage.get('operation:'+id);if(!op||op.status==='completed')return;
-    Object.assign(op,{status:'failed',charged:0,browserMs:browserMs??null,error:error?.code??'ENGINE_UNAVAILABLE',finishedAt:Date.now()});
+    Object.assign(op,{status:'failed',charged:0,browserMs:browserMs??null,failure:reason(error?.category??(error?.name==='TimeoutError'?'PROVIDER_TIMEOUT':error?.code)),error:reason(error?.code??'ENGINE_UNAVAILABLE'),finishedAt:Date.now()});
     await this.storage.put('operation:'+id,op);
-    try{await this.finishCredits(op);}catch(e){if(e.code==='NOT_FOUND'){op.settled=true;await this.storage.put('operation:'+id,op);await this.storage.delete('pending:'+id);}else throw e;}
+    await this.finishCredits(op);
   }
   async readOutput(id){const op=await this.storage.get('operation:'+id);let text='';for(let i=0;i<(op?.chunks??0);i++)text+=await this.storage.get(`output:${id}:${i}`);return text?JSON.parse(text):null;}
   async history(cursor){
@@ -116,7 +130,7 @@ export class BrowserService {
     let data; try { data = JSON.parse(text); } catch { reject('ENGINE_UNAVAILABLE', 'Browser Run returned an invalid response.', 503); }
     if (!response.ok || data.success === false) {
       const status = response.status === 429 ? 429 : response.status === 400 || response.status === 422 ? 400 : 503;
-      reject(status === 429 ? 'RATE_LIMITED' : 'ENGINE_UNAVAILABLE', status === 429 ? 'Cloudflare browser quota reached. Retry later.' : 'Cloudflare could not complete this operation. Check the target, workspace configuration and provider limits.', status);
+      throw Object.assign(new ServiceError(status === 429 ? 'RATE_LIMITED' : 'ENGINE_UNAVAILABLE', status === 429 ? 'Cloudflare browser quota reached. Retry later.' : 'Cloudflare could not complete this operation. Check the target, workspace configuration and provider limits.', status),{category:status===429?'PROVIDER_LIMIT':status===400?'PROVIDER_INPUT':'PROVIDER_FAILED'});
     }
     return data;
   }
@@ -177,7 +191,7 @@ export class BrowserService {
     try{result = await this.provider(action, 'POST', payload,'',usage);
     const final = result.meta?.finalUrl ?? url.href;
     await this.validateUrl(final);
-    if (result.meta?.status >= 400) reject('TARGET_ERROR', `Target returned HTTP ${result.meta.status}.`, 422);
+    if (result.meta?.status >= 400) throw Object.assign(new ServiceError('TARGET_ERROR', `Target returned HTTP ${result.meta.status}.`, 422),{category:targetReason(Number(result.meta.status))});
     if(result.result==null||result.result==='')reject('EMPTY_RESULT','The page returned no usable result.',422);
     }catch(error){await this.failOperation(started.id,error,usage.ms);throw error;}
     return this.completeOperation(started.id,result,units,usage.ms);
@@ -218,10 +232,16 @@ export class BrowserService {
     if (typeof response.result !== 'string' || !/^[a-zA-Z0-9-]{10,80}$/.test(response.result)) reject('ENGINE_UNAVAILABLE','Cloudflare returned an invalid crawl identifier.',503);
     }catch(error){await this.failOperation(started.id,error);throw error;}
     const id=started.id; const job={id,customerId:this.env.CUSTOMER_ID??null,providerId:response.result,status:'running',limit,url:url.href,createdAt:Date.now(),expiresAt:Date.now()+7*86400000,recordCount:0,cached:false};
-    await this.storage.put('job:'+id,job);
-    await this.storage.put('active-crawl:'+id,id);await this.storage.put('jobexpiry:'+String(job.expiresAt).padStart(13,'0')+':'+id,id);
-    await this.storage.setAlarm(Date.now()+15000);
-    const op=await this.storage.get('operation:'+id);op.status='scraping';await this.storage.put('operation:'+id,op);
+    await this.storage.transaction(async tx=>{
+      const op=await tx.get('operation:'+id);
+      if(op.status!=='running')reject('INTERRUPTED','Crawl admission expired.',409);
+      op.status='scraping';
+      await tx.put('operation:'+id,op);
+      await tx.put('job:'+id,job);
+      await tx.put('active-crawl:'+id,id);
+      await tx.put('jobexpiry:'+String(job.expiresAt).padStart(13,'0')+':'+id,id);
+      await wakeSoon(tx);
+    });
     return {success:true,id,url:`/v2/crawl/${id}`,engine:engineName};
   }
   async getCrawl(id, offset=0) {
@@ -250,7 +270,7 @@ export class BrowserService {
       if (!job.cached) return this.crawlEnvelope(job,records.map(record=>this.compactRecord(record)),null);
     }
     const op=await this.storage.get('operation:'+id);
-    if(op){Object.assign(op,{status:'completed',charged:job.charged??0,browserMs:Number.isFinite(job.browserSecondsUsed)?job.browserSecondsUsed*1000:null,expiresAt:job.expiresAt,finishedAt:job.retainedAt,providerStatus:job.status});await this.storage.put('operation:'+id,op);await this.finishCredits(op);}
+    if(op){Object.assign(op,{status:'completed',charged:job.charged??0,browserMs:Number.isFinite(job.browserSecondsUsed)?job.browserSecondsUsed*1000:null,expiresAt:job.expiresAt,finishedAt:job.retainedAt,providerStatus:job.status,failure:job.charged?null:job.status.startsWith('cancel')?'CRAWL_CANCELLED':'NO_CRAWL_PAGES'});await this.storage.put('operation:'+id,op);await this.finishCredits(op);}
     await this.storage.delete('retries:'+id);
     await this.storage.delete('active-crawl:'+id);await this.storage.put('jobexpiry:'+String(job.expiresAt).padStart(13,'0')+':'+id,id);
     const records=[]; for(let i=offset;i<Math.min(offset+10,job.recordCount);i++) records.push(await this.readRecord(id,i));
@@ -267,37 +287,105 @@ export class BrowserService {
   }
   successfulRecord(record){const http=record.metadata?.status??record.metadata?.statusCode;if(http>=400||!record.markdown&&!record.html)return false;return ['completed','success','succeeded'].includes(record.status??record.outcome)||!(record.status||record.outcome);}
   crawlEnvelope(job,records,next) {
-    const status = job.status==='completed'?'completed':job.status==='cancelled_by_user'?'cancelled':terminal(job.status)?'failed':'scraping';
+    const status = job.status==='completed'?'completed':['cancelled','cancelled_by_user'].includes(job.status)?'cancelled':terminal(job.status)?'failed':'scraping';
     return {success:true,id:job.id,status,providerStatus:job.status,total:job.total??0,completed:job.finished??0,data:records,records, next:next==null?null:`/v2/crawl/${job.id}?cursor=${next}`,expiresAt:new Date(job.expiresAt).toISOString(),usage:{browserSecondsUsed:job.browserSecondsUsed??null},engine:engineName};
   }
   async cancelCrawl(id) {
     const job=await this.storage.get('job:'+id); if(!job || job.expiresAt<=Date.now()) reject('NOT_FOUND','Unknown workspace crawl.',404);
     if(!terminal(job.status)) await this.provider('crawl/'+job.providerId,'DELETE');
-    job.cancelRequested=true;await this.storage.put('job:'+id,job);await this.storage.setAlarm(Date.now()+15000);
+    job.cancelRequested=true;await this.storage.put('job:'+id,job);await this.storage.transaction(wakeSoon);
     // Keep the hold until the provider reports terminal records, including partial results.
     await this.getCrawl(id);
     return {success:true,id,status:job.status==='completed'?'completed':'cancelled',engine:engineName};
   }
   async cleanup() {
-    await this.indexJobs();
-    const jobs=await this.storage.list({prefix:'active-crawl:',limit:100});
-    let pending=false,backoff=0;
-    for(const [,id] of jobs){const job=await this.storage.get('job:'+id);if(job&&job.expiresAt>Date.now()){pending=true;try{
-      await this.getCrawl(job.id);
-      await this.storage.delete('retries:'+id);
-    }catch{
-      const retries=Math.min(5,1+(await this.storage.get('retries:'+id)??0));
-      await this.storage.put('retries:'+id,retries);
-      backoff=Math.max(backoff,retries);
-    }}}
-    const operations=await this.storage.list({prefix:'pending:',limit:100});
-    for(const [,id]of operations){const op=await this.storage.get('operation:'+id);if(!op){await this.storage.delete('pending:'+id);continue;}
-      if(op.status==='running'&&op.createdAt<Date.now()-120000)await this.failOperation(op.id,{code:'INTERRUPTED'});
-      if(['completed','failed'].includes(op.status)&&!op.settled&&op.customerId){try{await this.finishCredits(op);}catch{pending=true;}}
-      if(op.status==='running')pending=true;
+    // A cold start has only durable state. Arm a fallback before touching remote
+    // services. A disconnected instance must let Cloudflare retry on a new one.
+    const fallback=Date.now()+120000;
+    try {
+      await this.storage.setAlarm(fallback);
+      await this.indexJobs();
+      const now=Date.now();
+      let retry=false;
+      const disconnected=e=>e?.disconnected===true||/instance is no longer active|connection closed/i.test(e?.message??'');
+      const jobs=await this.storage.list({prefix:'active-crawl:',limit:100});
+      for(const [key,id] of jobs){
+        const job=await this.storage.get('job:'+id);
+        if(!job){await this.storage.delete(key);continue;}
+        if(job.expiresAt<=now)continue;
+        try{
+          await this.getCrawl(id);
+          await this.storage.delete('retries:'+id);
+        }catch(e){
+          if(disconnected(e))throw e;
+          const retries=Math.min(5,1+(await this.storage.get('retries:'+id)??0));
+          await this.storage.put('retries:'+id,retries);
+          problem('alarm','crawl_retry',{operation:'crawl',retries});
+        }
+      }
+      for(const [key,id] of await this.storage.list({prefix:'pending:',limit:100})){
+        const op=await this.storage.get('operation:'+id);
+        if(!op){await this.storage.delete(key);continue;}
+        try{
+          if(op.status==='running'&&op.createdAt<=now-120000){
+            if(await this.storage.get('job:'+id))continue;
+            await this.failOperation(id,{code:'INTERRUPTED'});
+          }else if(['completed','failed'].includes(op.status)){
+            await this.finishCredits(op);
+          }else if(op.status==='scraping'&&!await this.storage.get('job:'+id)){
+            await this.failOperation(id,{code:'INTERRUPTED'});
+          }
+        }catch(e){
+          if(disconnected(e))throw e;
+          problem('alarm','reconcile');retry=true;
+        }
+      }
+      for(const [key,id] of await this.storage.list({prefix:'expiry:',limit:100})){
+        if(Number(key.split(':')[1])>now)break;
+        const op=await this.storage.get('operation:'+id);
+        if(op?.chunks&&op.expiresAt<=now){
+          for(let i=0;i<op.chunks;i++)await this.storage.delete(`output:${id}:${i}`);
+          delete op.chunks;await this.storage.put('operation:'+id,op);
+        }
+        await this.storage.delete(key);
+      }
+      for(const [key,id] of await this.storage.list({prefix:'jobexpiry:',limit:100})){
+        if(Number(key.split(':')[1])>now)break;
+        const job=await this.storage.get('job:'+id);
+        if(job?.expiresAt<=now){
+          if(!job.cached)await this.failOperation(id,{code:'RESULT_EXPIRED'});
+          for(let i=0;i<job.recordCount;i++)await this.deleteRecord(id,i);
+          await this.storage.delete('job:'+id);
+          await this.storage.delete('active-crawl:'+id);
+          await this.storage.delete('retries:'+id);
+        }
+        await this.storage.delete(key);
+      }
+      // Never move another request's earlier wakeup. Idle objects sleep until
+      // the next actual expiry instead of executing cleanup every hour.
+      await this.storage.transaction(async tx=>{
+        let next=retry?Date.now()+30000:Infinity;
+        const earlier=await tx.getAlarm();
+        if(earlier>Date.now()&&earlier!==fallback)next=Math.min(next,earlier);
+        const active=await tx.list({prefix:'active-crawl:',limit:100});
+        for(const [,id] of active){
+          const retries=await tx.get('retries:'+id)??0;
+          next=Math.min(next,Date.now()+15000*2**retries);
+        }
+        const pending=await tx.list({prefix:'pending:',limit:100});
+        if(pending.size>=100||[...pending.values()].some(id=>!active.has('active-crawl:'+id))){
+          next=Math.min(next,Date.now()+(retry?30000:15000));
+        }
+        for(const prefix of ['expiry:','jobexpiry:']){
+          const [key]=(await tx.list({prefix,limit:1})).keys();
+          if(key)next=Math.min(next,Math.max(Date.now()+1000,Number(key.split(':')[1])));
+        }
+        if(Number.isFinite(next))await tx.setAlarm(next);
+        else await tx.deleteAlarm();
+      });
+    }catch(error){
+      problem('alarm',error?.disconnected||/instance is no longer active|connection closed/i.test(error?.message??'')?'disconnected':'storage');
+      throw error;
     }
-    for(const [key,id]of await this.storage.list({prefix:'expiry:',limit:100})){const op=await this.storage.get('operation:'+id);if(op?.expiresAt>Date.now())break;if(op?.chunks){for(let i=0;i<op.chunks;i++)await this.storage.delete(`output:${id}:${i}`);delete op.chunks;await this.storage.put('operation:'+id,op);}await this.storage.delete(key);}
-    for(const [key,id]of await this.storage.list({prefix:'jobexpiry:',limit:100})){if(Number(key.split(':')[1])>Date.now())break;const job=await this.storage.get('job:'+id);if(job?.expiresAt<=Date.now()){if(!job.cached)await this.failOperation(job.id,{code:'RESULT_EXPIRED'});await this.storage.delete('job:'+id);await this.storage.delete('active-crawl:'+id);await this.storage.delete('retries:'+id);for(let i=0;i<job.recordCount;i++)await this.deleteRecord(job.id,i);}await this.storage.delete(key);}
-    await this.storage.setAlarm(Date.now()+(pending?15000*2**backoff:3600000));
   }
 }

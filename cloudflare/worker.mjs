@@ -1,3 +1,5 @@
+import {WorkspaceGate} from './workspace-gate.mjs';
+import {problem} from './diagnostics.mjs';
 import {aggregate,countSignal,growthReport,preference,publicSignal} from './growth.mjs';
 import {channelContext} from './browser-service.mjs';
 import {publicSite} from './public-site.mjs';
@@ -17,7 +19,7 @@ import {resourceMetadata,oauthChallenge} from './oauth-config.mjs';
 import {activationReport,firstScrapes} from './activation.mjs';
 
 export class BrowserWorkspace extends DurableObject {
-  constructor(ctx,env){super(ctx,env);this.active=0;}
+  constructor(ctx,env){super(ctx,env);this.gate=new WorkspaceGate();}
   serviceFor(identity){
     const customerId=identity.operator?null:identity.id;
     if(!this.service){this.customerId=customerId;this.service=new BrowserService({...this.env,DAILY_PAGE_LIMIT:identity.operator?this.env.DAILY_PAGE_LIMIT:'20000',CUSTOMER_ID:customerId},this.ctx.storage);}
@@ -29,22 +31,31 @@ export class BrowserWorkspace extends DurableObject {
     return {dailyReserved:budget?.day===today?budget.pages:0,dailyLimit:identity.operator?Number(this.env.DAILY_PAGE_LIMIT??1000):20000};
   }
   async jobs(identity,cursor){return rpcResult(()=>this.serviceFor(identity).history(cursor));}
-  async result(identity,id){if(this.active>=3)return {ok:false,error:{code:'RATE_LIMITED',message:'Workspace concurrency limit reached.',status:429}};this.active++;try{return await rpcResult(()=>this.serviceFor(identity).result(id));}finally{this.active--;}}
+  async result(identity,id){if(await this.gate.enter()!=='ready')return {ok:false,error:{code:'RATE_LIMITED',message:'Workspace concurrency limit reached.',status:429}};try{return await rpcResult(()=>this.serviceFor(identity).result(id));}finally{this.gate.release();}}
   async run(request,identity){
-    if(this.active>=3)return json({success:false,error:{code:'RATE_LIMITED',message:'Workspace concurrency limit reached.'}},429,{'Retry-After':'10'});
-    this.active++;
+    // MCP opens its response stream before the tool finishes. Its callback
+    // acquires the same workspace gate below, independently of stream lifetime.
+    const mcp=new URL(request.url).pathname==='/mcp';
+    const slot=mcp?'ready':await this.gate.enter(false,request.signal);
+    if(slot!=='ready'){
+      problem('queue',slot);
+      return json({success:false,error:{code:'RATE_LIMITED',message:'Workspace busy. Retry in 10 seconds with fewer parallel calls.'}},429,{'Retry-After':'10'});
+    }
     try{const service=this.serviceFor(identity);let id;
       const key=request.headers.get('Idempotency-Key');
       if(key){if(!/^[A-Za-z0-9_-]{16,128}$/.test(key))reject('INVALID_INPUT','Use an idempotency key of 16–128 letters, digits, underscores or hyphens.');id=await digest(key);}
-      const channel=new URL(request.url).pathname==='/mcp'?'mcp':identity.kind==='key'?'rest':'playground';
-      return await channelContext.run(channel,()=>operationContext.run(id,()=>routeGateway(request,this.env,service,{authenticated:true,mcp:req=>handleMcp(req,this.env,this.ctx,service,identity)})));}
-    finally{this.active--;}
+      const channel=mcp?'mcp':identity.kind==='key'?'rest':'playground';
+      return await channelContext.run(channel,()=>operationContext.run(id,()=>routeGateway(request,this.env,service,{authenticated:true,mcp:req=>handleMcp(req,this.env,this.ctx,service,identity,undefined,this.gate)})));}
+    finally{if(!mcp)this.gate.release();}
   }
-  async alarm(){await (this.service??new BrowserService(this.env,this.ctx.storage)).cleanup();}
+  async alarm(){
+    // An alarm may wake a fresh instance. Never retain a request's provider context.
+    await new BrowserService(this.env,this.ctx.storage).cleanup();
+  }
 }
 export class AccountDirectory extends DurableObject {
   constructor(ctx,env){super(ctx,env);this.accounts=new AccountService(ctx.storage,{send:message=>env.EMAIL.send(message),globalLimit:Number(env.DAILY_PAGE_LIMIT??1000),monthlyFreeCredits:FREE_MONTHLY_CREDITS});this.oauth=new OAuthService(ctx.storage,this.accounts,env);}
-  async start(email,ip){return rpcResult(()=>this.accounts.start(email,ip));}
+  async start(email,ip,previous){return rpcResult(()=>this.accounts.start(email,ip,previous));}
   async verify(challenge,code){return rpcResult(()=>this.accounts.verify(challenge,code));}
   async reviewerLogin(email,password,ip){return rpcResult(()=>this.accounts.reviewerLogin(email,password,ip,this.env.REVIEWER_LOGIN_HASH,this.env.REVIEWER_LOGIN_EXPIRES_AT));}
   async authenticate(token,kind){return rpcResult(()=>this.accounts.authenticate(token,kind));}
