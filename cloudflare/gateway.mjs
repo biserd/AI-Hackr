@@ -1,5 +1,6 @@
+import {problem} from './diagnostics.mjs';
 import { bearer, boundedJson, credentialMatches, errorResponse, integer, json, onlyKeys, reject } from './policy.mjs';
-import { engineName } from './browser-service.mjs';
+import { channelContext, engineName } from './browser-service.mjs';
 import { billingConfig } from './billing.mjs';
 
 export function capabilities(env) {
@@ -65,5 +66,11 @@ export async function routeGateway(request,env,service,{mcp,authenticated=false}
       return json({success:true,data:result.result,engine:engineName,sources:[{url:urls[0],observedAt:new Date().toISOString()}]});
     }
     reject('NOT_FOUND','Unknown API route.',404);
-  }catch(error){return errorResponse(error);}
+  }catch(error){
+    const path=new URL(request.url).pathname;
+    const operation=path==='/mcp'?'rpc':path.split('/')[2];
+    const response=errorResponse(error);
+    problem('http',error?.category??error?.code??'UNKNOWN',{operation,channel:channelContext.getStore(),status:response.status});
+    return response;
+  }
 }

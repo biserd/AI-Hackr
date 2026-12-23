@@ -12,6 +12,7 @@ class Storage {
   async list({prefix}){return new Map([...this.data].filter(([key])=>key.startsWith(prefix)).map(([k,v])=>[k,structuredClone(v)]));}
   async delete(key){this.data.delete(key);}
   async transaction(callback){return callback(this);}
+  async getAlarm(){return null;}
   async setAlarm(){}
 }
 const publicUrl=raw=>validatePublicUrl(raw,async()=>['93.184.215.14']);

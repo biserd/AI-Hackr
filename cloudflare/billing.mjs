@@ -40,7 +40,10 @@ export class BillingService{
     const sub=await this.client.subscriptions.retrieve(id(subscription)),userId=await this.owner(sub.customer);if(!userId)return;
     const item=sub.items?.data?.find(item=>this.plan(item.price));if(!item||sub.items.data.length!==1)return;
     const plan=this.plan(item.price);
-    await directoryCall(this.env,'billingUpdate',userId,{plan:plan.id,monthlyAmount:plan.amount,monthlyCredits:plan.credits,status:sub.status,subscription:sub.id,subscriptionCreated:sub.created,periodStart:item.current_period_start*1000,periodEnd:item.current_period_end*1000,cancelAtPeriodEnd:sub.cancel_at_period_end,updated:observedAt});
+    await directoryCall(this.env,'billingUpdate',userId,{plan:plan.id,monthlyAmount:plan.amount,monthlyCredits:plan.credits,status:sub.status,subscription:sub.id,subscriptionCreated:sub.created,periodStart:item.current_period_start*1000,periodEnd:item.current_period_end*1000,cancelAtPeriodEnd:sub.cancel_at_period_end,
+      // Stripe can schedule a date independently of the period-end flag.
+      // An explicit null clears stale dates when a cancellation is reversed.
+      cancelAt:sub.cancel_at?sub.cancel_at*1000:null,updated:observedAt});
     return {userId,customer:id(sub.customer),subscription:sub.id};
   }
   async invoice(invoiceId){

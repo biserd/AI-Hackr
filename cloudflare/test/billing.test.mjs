@@ -68,6 +68,19 @@ test('reconciling an older canceled subscription invoice preserves the new activ
 test('other apps, foreign customers and subscription updates alone cannot grant credits',async()=>{
   const s=await setup();await s.billing.subscription(s.sub.id);assert.equal((await s.account.creditSummary('u')).available,20);s.lines.set('in_first',[{quantity:1,amount:999,pricing:{price_details:{price:'price_other_app'}},period:{end:s.end}}]);await s.billing.invoice('in_first');assert.equal((await s.account.creditSummary('u')).available,20);s.invoices.get('in_first').customer='cus_unrelated';await s.billing.invoice('in_first');assert.equal((await s.account.creditSummary('u')).available,20);
 });
+test('scheduled cancellation remains visible without the period-end flag and clears on reversal',async()=>{
+  const s=await setup();
+  s.sub.cancel_at=s.sub.items.data[0].current_period_end-7200;
+  await s.billing.subscription(s.sub.id);
+  const scheduled=await s.account.creditSummary('u');
+  assert.equal(scheduled.billing.cancelAt,s.sub.cancel_at*1000);
+  assert.equal(scheduled.billing.cancelAtPeriodEnd,false);
+  s.sub.cancel_at=null;
+  await s.billing.subscription(s.sub.id);
+  const resumed=await s.account.creditSummary('u');
+  assert.equal(resumed.billing.cancelAt,null);
+  assert.equal(resumed.available,scheduled.available);
+});
 test('a delayed subscription event reads current canonical state instead of restoring old status',async()=>{
   const s=await setup();await s.billing.subscription(s.sub.id);s.sub.cancel_at_period_end=true;await s.billing.event({id:'evt_delayed',type:'customer.subscription.updated',created:s.start-1000,data:{object:{id:s.sub.id,status:'active',cancel_at_period_end:false}}});assert.equal((await s.account.creditSummary('u')).billing.cancelAtPeriodEnd,true);
 });

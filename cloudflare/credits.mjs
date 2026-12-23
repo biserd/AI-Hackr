@@ -61,14 +61,14 @@ export class CreditLedger {
       await tx.put(key,hold);await tx.put('credits:'+userId,s);await this.entry(tx,userId,{type:'reserve',operationId:id,units,operation:details.operation,url:details.url});return hold;
     });
   }
-  async settle(userId,id,units,browserMs){return this.storage.transaction(async tx=>{
+  async settle(userId,id,units,browserMs,failure){return this.storage.transaction(async tx=>{
     const key='hold:'+userId+':'+id,h=await tx.get(key);if(!h)reject('NOT_FOUND','Unknown credit reservation.',404);
     if(h.status!=='held')return h;
     if(!Number.isInteger(units)||units<0||units>h.units)reject('INVALID_INPUT','Invalid credit settlement.');
     const s=await this.state(tx,userId);let remaining=units;
     for(const a of h.allocations){const g=s.grants.find(g=>g.id===a.grant);if(!g)throw new Error('Missing credit grant');const charged=Math.min(remaining,a.units);g.held-=a.units;g.spent+=charged;remaining-=charged;}
     Object.assign(h,{status:'settled',charged:units,released:h.units-units,settledAt:this.now()});
-    if(['scrape','map','extract','crawl'].includes(h.operation))await note(tx,userId,'settlement',h.settledAt,{operation:h.operation,channel:h.channel,units,browserMs,tier:s.billing?.status==='active'?s.billing.plan:'free'});
+    if(['scrape','map','extract','crawl'].includes(h.operation))await note(tx,userId,'settlement',h.settledAt,{operation:h.operation,channel:h.channel,units,browserMs,failure,tier:s.billing?.status==='active'?s.billing.plan:'free'});
     await tx.put(key,h);await tx.put('credits:'+userId,s);await this.entry(tx,userId,{type:'settle',operationId:id,units,returned:h.released,operation:h.operation,url:h.url});return h;
   });}
   async grant(userId,grant){return this.storage.transaction(async tx=>{

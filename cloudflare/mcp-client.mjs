@@ -1,3 +1,4 @@
+import {reason} from './diagnostics.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { reject } from './policy.mjs';
 export const browserRequest = new AsyncLocalStorage();
@@ -9,7 +10,11 @@ export function getCloudflareClient() {
   const request = browserRequest.getStore();
   if (!request) throw new Error('Browser tool requires an authenticated workspace.');
   const {service, accountId} = request;
-  async function call(path, options = {}, method = 'POST') {
+  async function call(...args) {
+    try{return await perform(...args);}
+    catch(error){request.failure=reason(error?.category??error?.code);throw error;}
+  }
+  async function perform(path, options = {}, method = 'POST') {
     const match = path.match(/^\/accounts\/([a-z0-9]+)\/browser-run\/(markdown|content|links|json|scrape|crawl)(?:\/([a-zA-Z0-9-]+))?$/);
     if (!match || match[1] !== accountId) reject('TARGET_RESTRICTED','Only workspace browser operations are available.',403);
     const [, , action, id] = match;
@@ -26,6 +31,6 @@ export function getCloudflareClient() {
   return {
     post:(path,options)=>call(path,options,'POST'),
     get:path=>call(path,{},'GET'), delete:path=>call(path,{},'DELETE'),
-    browserRendering:{content:{create:async body=>{const {account_id,...params}=body;if(account_id!==accountId)reject('TARGET_RESTRICTED','Invalid account.',403);return (await service.page('content',params)).result;}}},
+    browserRendering:{content:{create:async body=>{const {account_id,...params}=body;if(account_id!==accountId)reject('TARGET_RESTRICTED','Invalid account.',403);return (await call('/accounts/'+accountId+'/browser-run/content',{body:params})).result;}}},
   };
 }

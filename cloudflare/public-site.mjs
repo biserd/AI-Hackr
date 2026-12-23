@@ -1,6 +1,6 @@
 import {pages} from '../content/manifest.mjs';
 const routes=new Map([['/','/index.html'],['/dashboard','/dashboard.html'],['/connections','/connections.html'],['/reviewer','/reviewer.html'],...pages.map(p=>[p.path,p.path+'.html'])]);
-const files=new Map(['/growth.css','/growth.mjs','/analytics.mjs','/lab.mjs','/openapi.json','/app.mjs','/account.mjs','/style.css','/content.mjs','/marketing.css','/dashboard.mjs','/dashboard.css','/connections.mjs','/reviewer.mjs','/oauth.mjs','/oauth.css','/aihackr-plugin.zip','/docs-search.json','/robots.txt','/sitemap.xml','/rss.xml','/assets/aihackr-wordmark.svg','/assets/aihackr-mark.svg','/assets/social-card.png'].map(path=>[path,path]));
+const files=new Map(['/growth.css','/growth.mjs','/analytics.mjs','/lab.mjs','/openapi.json','/app.mjs','/email-code.mjs','/account.mjs','/style.css','/content.mjs','/marketing.css','/dashboard.mjs','/dashboard.css','/connections.mjs','/reviewer.mjs','/oauth.mjs','/oauth.css','/aihackr-plugin.zip','/docs-search.json','/robots.txt','/sitemap.xml','/rss.xml','/assets/aihackr-wordmark.svg','/assets/aihackr-mark.svg','/assets/social-card.png'].map(path=>[path,path]));
 const aliases=new Map([['/index.html','/'],['/dashboard.html','/dashboard'],['/web-data','/'],['/web-data/','/'],...pages.map(p=>[p.path+'.html',p.path])]);
 const baseCsp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 export async function publicSite(request,env){

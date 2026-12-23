@@ -1,9 +1,25 @@
+import {problem} from './diagnostics.mjs';
 import {note} from './growth.mjs';
 import {ServiceError,bearer,boundedJson,credentialMatches,json,onlyKeys,reject} from './policy.mjs';
 import {CreditLedger} from './credits.mjs';
 import {POLICY_VERSION} from './policies.mjs';
 import {oauthResource} from './oauth-config.mjs';
 
+function limited(until,now,message){
+  throw Object.assign(new ServiceError('RATE_LIMITED',message,429),{retryAfter:Math.max(1,Math.ceil((until-now)/1000))});
+}
+function invalidCode(kind){
+  problem('auth',kind);
+  const messages={
+    missing:'This sign-in request is missing or expired. Request a new code in this tab.',
+    invalid_format:'Enter the eight-digit code from your email.',
+    superseded:'A newer code was requested. Use the latest email in the tab where you requested it.',
+    expired:'Your code expired. Request a new code and enter it within 10 minutes.',
+    locked:'Too many incorrect attempts. Request a new code to continue.',
+    mismatch:'That code does not match. Try the latest code sent to your email.'
+  };
+  reject('INVALID_CODE',messages[kind],401);
+}
 export const SESSION_COOKIE='__Host-aihackr_session';
 export const CHALLENGE_COOKIE='__Host-aihackr_challenge';
 export const SESSION_TTL=7*86400000;
@@ -12,8 +28,8 @@ export const opaque=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=
 export async function digest(value){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');}
 export function cookie(request,name){return request.headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1);}
 export const setCookie=(name,value,maxAge)=>`${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${maxAge}`;
-export async function rpcResult(action){try{return {ok:true,value:await action()};}catch(error){if(error instanceof ServiceError)return {ok:false,error:{code:error.code,message:error.message,status:error.status}};throw error;}}
-export async function directoryCall(env,method,...args){const result=await env.ACCOUNT_DIRECTORY.getByName('accounts-v1')[method](...args);if(!result.ok)reject(result.error.code,result.error.message,result.error.status);return result.value;}
+export async function rpcResult(action){try{return {ok:true,value:await action()};}catch(error){if(error instanceof ServiceError)return {ok:false,error:{code:error.code,message:error.message,status:error.status,...(error.retryAfter?{retryAfter:error.retryAfter}:{})}};throw error;}}
+export async function directoryCall(env,method,...args){const result=await env.ACCOUNT_DIRECTORY.getByName('accounts-v1')[method](...args);if(!result.ok)throw Object.assign(new ServiceError(result.error.code,result.error.message,result.error.status),{retryAfter:result.error.retryAfter});return result.value;}
 export function sameOrigin(request,required=false){const origin=request.headers.get('origin');if((required&&!origin)||(origin&&origin!==new URL(request.url).origin))reject('ORIGIN_RESTRICTED','Use this account from the AIHackr website.',403);}
 function normalizeEmail(raw){const value=typeof raw==='string'?raw.trim().toLowerCase():'';if(value.length>254||!value.match(/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i)||value.includes('..'))reject('INVALID_INPUT','Enter a valid email address.');return value;}
 
@@ -21,8 +37,8 @@ function normalizeEmail(raw){const value=typeof raw==='string'?raw.trim().toLowe
 // also serializes account-wide reservations so new accounts cannot multiply spend.
 export class AccountService {
   constructor(storage,{send,now=()=>Date.now(),globalLimit=1000,monthlyFreeCredits=0}={}){this.storage=storage;this.send=send;this.now=now;this.globalLimit=globalLimit;this.credits=new CreditLedger(storage,now,monthlyFreeCredits);}
-  async throttle(txn,key,limit,windowMs){const now=this.now();let item=await txn.get(key);if(!item||item.expiresAt<=now)item={count:0,expiresAt:now+windowMs};if(item.count>=limit)reject('RATE_LIMITED','Too many attempts. Please try again later.',429);item.count++;await txn.put(key,item);}
-  async start(raw,ip){
+  async throttle(txn,key,limit,windowMs){const now=this.now();let item=await txn.get(key);if(!item||item.expiresAt<=now)item={count:0,expiresAt:now+windowMs};if(item.count>=limit)limited(item.expiresAt,now,'Too many attempts. Please try again later.');item.count++;await txn.put(key,item);}
+  async start(raw,ip,previousChallenge){
     const email=normalizeEmail(raw),emailId=await digest(email),ipId=await digest(ip),challenge=opaque();
     const number=crypto.getRandomValues(new Uint32Array(1))[0];const code=String(number%100000000).padStart(8,'0');
     const challengeId=await digest(challenge),codeHash=await digest(challenge+':'+code),now=this.now();
@@ -30,22 +46,37 @@ export class AccountService {
       await this.throttle(txn,'rate:ip:'+ipId,10,3600000);
       await this.throttle(txn,'rate:email:'+emailId,5,3600000);
       await this.throttle(txn,'rate:global',100,3600000);
-      const previous=await txn.get('sent:'+emailId);if(previous?.expiresAt>now)reject('RATE_LIMITED','Please wait one minute before requesting another code.',429);
+      const previous=await txn.get('sent:'+emailId);if(previous?.expiresAt>now)limited(previous.expiresAt,now,'Please wait before requesting another code.');
       await txn.put('sent:'+emailId,{expiresAt:now+60000});
       await txn.put('challenge:'+challengeId,{email,emailId,ipId,codeHash,attempts:0,expiresAt:now+CODE_TTL});
     });
     await this.storage.setAlarm(now+3600000);
     try{await this.send({to:email,from:'hello@aihackr.com',subject:'Your AIHackr sign-in code',text:`Your AIHackr sign-in code is ${code}.\n\nIt expires in 10 minutes and can only be used once. If you did not request this code, you can ignore this email.\n\nAIHackr\nhttps://aihackr.com`});}
-    catch{await this.storage.delete('challenge:'+challengeId);reject('EMAIL_UNAVAILABLE','We could not send your code. Please try again shortly.',503);}
+    catch{problem('auth','delivery_failed');await this.storage.delete('challenge:'+challengeId);reject('EMAIL_UNAVAILABLE','We could not send your code. Please try again shortly.',503);}
+    // Only replace a challenge from this browser and this address after delivery.
+    if(/^[a-f0-9]{64}$/.test(previousChallenge??'')){
+      const previousKey='challenge:'+await digest(previousChallenge);
+      await this.storage.transaction(async tx=>{
+        const old=await tx.get(previousKey);
+        if(old?.emailId===emailId&&old.expiresAt>now){
+          old.superseded=true;
+          await tx.put(previousKey,old);
+        }
+      });
+    }
     return challenge;
   }
   async verify(challenge,code){
-    if(!/^[a-f0-9]{64}$/.test(challenge??'')||!/^\d{8}$/.test(code??''))reject('INVALID_CODE','Enter the eight-digit code from your email.',401);
+    if(!/^[a-f0-9]{64}$/.test(challenge??''))invalidCode('missing');
+    if(!/^\d{8}$/.test(code??''))invalidCode('invalid_format');
     const id=await digest(challenge),codeHash=await digest(challenge+':'+code),session=opaque(),sessionId=await digest(session),now=this.now();
     const result=await this.storage.transaction(async txn=>{
       const item=await txn.get('challenge:'+id);
-      if(!item||item.expiresAt<=now||item.attempts>=5)return {error:true};
-      if(item.codeHash!==codeHash){item.attempts++;await txn.put('challenge:'+id,item);return {error:true};}
+      if(!item)return {error:'missing'};
+      if(item.expiresAt<=now)return {error:'expired'};
+      if(item.superseded)return {error:'superseded'};
+      if(item.attempts>=5)return {error:'locked'};
+      if(item.codeHash!==codeHash){item.attempts++;await txn.put('challenge:'+id,item);return {error:item.attempts>=5?'locked':'mismatch'};}
       let userId=await txn.get('email:'+item.emailId),user=userId?await txn.get('user:'+userId):null;
       if(!user){
         await this.throttle(txn,'signup:ip:'+item.ipId,3,86400000);await this.throttle(txn,'signup:global',50,86400000);
@@ -56,7 +87,7 @@ export class AccountService {
       await txn.put('session:'+sessionId,{userId,expiresAt:now+SESSION_TTL});
       return {user};
     });
-    if(result.error)reject('INVALID_CODE','That code is invalid, expired or already used. Request another code if needed.',401);
+    if(result.error)invalidCode(result.error);
     return {session,user:result.user};
   }
   async authenticate(token,kind='session'){
@@ -133,7 +164,7 @@ export class AccountService {
   async creditSummary(userId){return this.credits.summary(userId);}
   async recordBillingConsent(userId,version){if(version!==POLICY_VERSION)reject('INVALID_INPUT','Unknown policy version.');if(!await this.storage.get('user:'+userId))reject('AUTH_REQUIRED','Unknown account.',401);const consent={version,acceptedAt:this.now(),purpose:'subscription_checkout'};await this.storage.put('billing-consent:'+userId,consent);return consent;}
   async creditReserve(userId,id,units,details){return this.credits.reserve(userId,id,units,details,tx=>this.admit(tx,details?.operation==='crawl'?units:1,userId));}
-  async creditSettle(userId,id,units,browserMs){return this.credits.settle(userId,id,units,browserMs);}
+  async creditSettle(userId,id,units,browserMs,failure){return this.credits.settle(userId,id,units,browserMs,failure);}
   async creditGrant(userId,grant){return this.credits.grant(userId,grant);}
   async creditEntries(userId,cursor){return this.credits.entries(userId,cursor);}
   async creditDaily(userId){return this.credits.daily(userId);}
@@ -193,7 +224,9 @@ export async function authRoute(request,env){
     return json({authenticated:true},200,{'Set-Cookie':setCookie(SESSION_COOKIE,result.session,SESSION_TTL/1000)});
   }
   if(path==='/auth/start'){
-    const body=await boundedJson(request,2048);onlyKeys(body,['email']);const challenge=await directoryCall(env,'start',body.email,request.headers.get('cf-connecting-ip')??'unknown');
+    const body=await boundedJson(request,2048);onlyKeys(body,['email']);let challenge;
+    try{challenge=await directoryCall(env,'start',body.email,request.headers.get('cf-connecting-ip')??'unknown',cookie(request,CHALLENGE_COOKIE));}
+    catch(error){if(error.status===429)problem('auth','throttled');throw error;}
     return json({success:true,message:'Check your email for an eight-digit sign-in code.'},200,{'Set-Cookie':setCookie(CHALLENGE_COOKIE,challenge,600)});
   }
   if(path==='/auth/verify'){

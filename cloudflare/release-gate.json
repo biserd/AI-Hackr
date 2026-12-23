@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-18T12:18:45.325Z",
+  "checkedAt": "2026-12-23T11:36:28.594Z",
   "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
   "engine": "cloudflare-browser-run",
   "checks": {
@@ -29,6 +29,7 @@
     }
   },
   "passed": true,
+  "retainedCrawlId": "0569fdc3-ed29-4b27-a699-5d1c949a9d4f",
   "paginationPages": 12,
   "cancellationVerified": true,
   "mcpCrawlLifecycleVerified": true,
@@ -43,96 +44,54 @@
     "cancel_crawl",
     "get_account"
   ],
+  "customerAccountGuardsVerifiedAt": "2026-12-23T11:37:12.313Z",
   "persistenceAcrossWorkerRedeploy": true,
-  "redeployVerifiedAt": "2026-12-18T12:19:49.051Z",
-  "customerAccountGuardsVerifiedAt": "2026-12-18T12:19:51.399Z",
-  "analyticsVerification": {
-    "browserPreview": {
-      "mode": "preview",
-      "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
-      "checkedAt": "2026-12-18T12:17:29.444Z",
-      "checks": [
-        "No Google request before consent",
-        "Decline remembered across pages",
-        "One sanitized Google page view on consent",
-        "Returning visit, playground inputs excluded",
-        "Dashboard has no tag",
-        "Withdrawal clears GA cookies and stops future page views",
-        "Mobile, GPC, DNT and unavailable storage"
-      ],
-      "passed": true,
-      "pageView": {
-        "event": "page_view",
-        "page": "https://aihackr.com/docs/scrape",
-        "title": "Scrape API | AIHackr",
-        "tid": "G-LHF15DW6Z3",
-        "safe": true,
-        "hostname": "www.google-analytics.com"
-      }
-    },
-    "staging": {
-      "mode": "staging",
-      "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
-      "checkedAt": "2026-12-18T12:18:39.399Z",
-      "checks": [
-        "Staging excludes GA and denies the measurement frame"
-      ],
-      "passed": true
-    }
-  },
+  "redeployVerifiedAt": "2026-12-23T11:39:46.354Z",
   "billing": {
-    "checkedAt": "2026-12-17T16:56:34.866Z",
+    "checkedAt": "2026-12-23T11:38:58.157Z",
+    "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
-    "passed": true,
     "livemode": false,
-    "evidenceMode": "inherited",
-    "inheritedFromCommit": "d985b31dcc7a6472d0e950c5e8d743629385749c",
-    "evidenceBasis": "Inherited only for unchanged signed-in customer, OAuth and Stripe workflows. Public opt-in, cookie notice, public page assets and the standalone measurement route are covered by fresh checks. Earlier transaction observations retain their original dates and digests.",
     "checks": {
       "checkout": {
         "passed": true,
-        "plan": "starter",
-        "monthlyUSD": 7,
-        "declinedPaymentNoGrant": true,
-        "hostedSandbox": true,
-        "evidenceMode": "inherited",
-        "observedAt": "2026-12-12T17:38:26.799Z",
-        "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4"
+        "tested": "Existing subscriber. All three price checks passed and checkout routed to the Stripe portal to prevent duplicate subscription.",
+        "pricesCents": [
+          700,
+          1500,
+          2900
+        ],
+        "newPayment": false
       },
       "paidInvoice": {
         "passed": true,
-        "units": 3000,
-        "observedBeforeRefresh": true,
-        "evidenceMode": "inherited",
-        "observedAt": "2026-12-12T17:38:26.799Z",
-        "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4"
-      },
-      "portal": {
-        "passed": true,
-        "paidInvoices": true,
-        "planChanges": true,
-        "cancellationControl": true,
-        "paidProratedUpgradeUSD": 8,
-        "adjustmentCredits": 4500,
-        "testRenewalCancelled": true,
-        "renewalIndicator": "Stripe confirmed no charges scheduled. Existing dashboard renewal flag stayed active after refresh.",
-        "evidenceMode": "inherited",
-        "observedAt": "2026-12-12T17:38:26.799Z",
-        "observedSourceDigest": "6b573eec00bc499e3d79f9d21649f6a8d4f8b66c3e4dc8910f5ea4aa4fc6d2f4",
-        "freshSandboxSession": true
+        "existingInvoiceGrants": [
+          3000,
+          4500
+        ],
+        "paidAllowance": 7500,
+        "verified": "Reconciled existing paid invoices directly with Stripe sandbox"
       },
       "duplicateEvents": {
         "passed": true,
         "paidInvoiceReconciliations": 2,
         "repeatedGrants": 0,
-        "method": "Reconciled the existing sandbox invoice twice and checked that invoice grants and credit balances were unchanged."
+        "method": "Repeated application reconciliation of canonical paid invoices, with local signed replay tests."
       },
       "webhookSignature": {
         "passed": true,
-        "invalidRejected": 400
+        "invalidRejected": 400,
+        "validSignatureAndDuplicateEventTest": "local billing.test.mjs"
+      },
+      "portal": {
+        "passed": true,
+        "hostedSandbox": true,
+        "plan": "builder",
+        "cancellationMatchesDashboard": true,
+        "settingsChanged": false
       },
       "creditSettlement": {
+        "passed": true,
         "scrapeWithRetry": 1,
         "extract": 5,
         "crawlReserved": 4,
@@ -141,21 +100,16 @@
         "cancelledReserved": 3,
         "cancelledReturned": 3,
         "dailyUsageDelta": 8,
-        "heldAfter": 0,
-        "passed": true
+        "heldAfter": 0
       }
     },
-    "observedSourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
-    "priorBillingEvidence": {
-      "mode": "mixed",
-      "description": "Fresh staging checks cover selector handling and credit settlement, extraction, crawl settlement and cancellation, invalid webhook rejection, existing sandbox grants, duplicate reconciliation and portal session creation. The unchanged Stripe checkout, paid invoice creation and hosted portal controls retain the December 12 sandbox evidence. No new payment or plan change.",
-      "originCommit": "c1e387c76f173545a3c754bbe0f897b3a95a2421"
-    }
+    "stagingVersion": "9be425f0-3607-416a-910c-8549b5145c3f",
+    "passed": true
   },
   "site": {
-    "checkedAt": "2026-12-18T12:19:55.534Z",
+    "checkedAt": "2026-12-23T11:36:33.375Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
+    "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -627,9 +581,9 @@
     ]
   },
   "oauth": {
-    "checkedAt": "2026-12-17T16:54:42.007Z",
+    "checkedAt": "2026-12-23T11:36:58.605Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
+    "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -653,6 +607,8 @@
       },
       "customerCreditSettlement": {
         "passed": true,
+        "availableBefore": 8676,
+        "availableAfter": 8675,
         "charged": 1,
         "heldAfter": 0
       },
@@ -675,16 +631,13 @@
         "passed": true
       }
     },
-    "redeployVersion": "8a7e55f6-0736-4224-8ec6-9e42baed88c2",
-    "observedSourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
-    "evidenceMode": "inherited",
-    "inheritedFromCommit": "d985b31dcc7a6472d0e950c5e8d743629385749c",
-    "evidenceBasis": "Inherited only for unchanged signed-in customer, OAuth and Stripe workflows. Public opt-in, cookie notice, public page assets and the standalone measurement route are covered by fresh checks. Earlier transaction observations retain their original dates and digests."
+    "accountFingerprint": "1e5ca11420126c9ba3d472aab6352401ec95c4ba372fe85c3b54124548c6e2c9",
+    "redeployVersion": "9be425f0-3607-416a-910c-8549b5145c3f"
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-18T12:19:51.908Z",
+    "checkedAt": "2026-12-23T11:36:37.151Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
+    "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
     "passed": true,
     "checks": {
       "discovery": {
@@ -728,15 +681,18 @@
     }
   },
   "customerPortal": {
-    "checkedAt": "2026-12-17T16:56:34.864Z",
-    "passed": true,
+    "checkedAt": "2026-12-23T11:38:58.157Z",
+    "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
     "livemode": false,
     "checks": {
       "login": {
         "passed": true,
         "method": "staging reviewer"
+      },
+      "keyOwnership": {
+        "passed": true,
+        "revokedKeyStatus": 401
       },
       "usage": {
         "passed": true,
@@ -757,30 +713,19 @@
         ],
         "jsonDownloads": true
       },
-      "keyOwnership": {
-        "passed": true,
-        "revokedKeyStatus": 401
-      },
       "persistence": {
         "passed": true,
-        "acrossRedeploy": [
-          "session",
-          "usage",
-          "credits",
-          "results"
-        ]
+        "acrossRedeploy": "session, usage, balances and completed results"
       },
       "logout": {
         "passed": true
       }
     },
-    "observedSourceDigest": "a325ca6d86f5a7bdf9e2b364f38ba67b8828a0e53c29106c47e8e5621da39154",
-    "evidenceMode": "inherited",
-    "inheritedFromCommit": "d985b31dcc7a6472d0e950c5e8d743629385749c",
-    "evidenceBasis": "Inherited only for unchanged signed-in customer, OAuth and Stripe workflows. Public opt-in, cookie notice, public page assets and the standalone measurement route are covered by fresh checks. Earlier transaction observations retain their original dates and digests."
+    "stagingVersion": "9be425f0-3607-416a-910c-8549b5145c3f",
+    "passed": true
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "a2cdd9f9d939f8f7495d3451126cc14057f9bd89adb8818c2164aeec80c61835",
+  "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
   "portalVerified": true,
-  "stagingVersion": "3c8f633b-9230-4db2-8691-bf0acabef29e"
+  "stagingVersion": "9be425f0-3607-416a-910c-8549b5145c3f"
 }

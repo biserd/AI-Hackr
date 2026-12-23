@@ -12,7 +12,9 @@ function renderSession(){const s=account.session;$('dashboard-locked').hidden=Bo
   const u=s.usage,hasSubscription=Boolean(u.billing?.subscription&&!['canceled','incomplete_expired'].includes(u.billing.status)),plan=hasSubscription?u.billing.plan:u.available==null?'Operator':'Free';$('credits-available').textContent=u.available==null?'Operator':n(u.available);$('credits-held').textContent=n(u.held);$('credits-used').textContent=n(u.used);$('plan-label').textContent=plan;$('billing-plan').textContent=plan+' plan';
   $('account-guidance').hidden=u.available==null||location.hash!==''&&location.hash!=='#overview';
   $('opt-tips').checked=Boolean(u.tipsEnabled);
-  $('grant-summary').textContent=n(u.freeAvailable)+' free credits and '+n(u.paidAvailable)+' paid credits available. Monthly subscriptions renew automatically until canceled. Manage renewal in Billing.';
+  const cancelAt=hasSubscription&&(u.billing.cancelAt||(u.billing.cancelAtPeriodEnd&&u.billing.periodEnd));
+  const renewal=cancelAt?'Cancellation scheduled for '+date(cancelAt)+'.':hasSubscription?'Check renewal details in Billing.':'';
+  $('grant-summary').textContent=n(u.freeAvailable)+' free credits and '+n(u.paidAvailable)+' paid credits available.'+(renewal?' '+renewal:'');
   let reason='';
   if(u.available===0&&!u.billing?.hold)reason=u.held?'Some credits are reserved for work in progress.':'Your allowance is used up. Wait for renewal or add capacity.';
   else if(u.freeUsed>=1200*experiments.remindAt)reason='You have used '+n(u.freeUsed)+' of 1,200 free credits.';
@@ -21,7 +23,7 @@ function renderSession(){const s=account.session;$('dashboard-locked').hidden=Bo
   $('plan-guidance').textContent=experiments.contextual?reason:'Monthly plans add credits to your free allowance.';
   const freeReset=u.freeRenewsAt?new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',timeZone:'UTC'}).format(u.freeRenewsAt):null;
   $('credit-cycle').textContent=hasSubscription&&u.billing?.periodEnd?`Paid period ends ${date(u.billing.periodEnd)} · Free credits reset ${freeReset} (UTC)`:freeReset?`Free credits reset ${freeReset} (UTC)`:'Account credits';
-  $('billing-state').textContent=u.billing?.hold?'Billing needs review. New jobs are paused.':hasSubscription&&u.billing?.periodEnd?`${u.billing.status} · ${u.billing.cancelAtPeriodEnd?'Cancels':'Renews'} ${date(u.billing.periodEnd)}`:'No active subscription. No payment method required.';
+  $('billing-state').textContent=u.billing?.hold?'Billing needs review. New jobs are paused.':hasSubscription&&u.billing?.periodEnd?`${u.billing.status} · ${cancelAt?'Cancels':u.billing.cancelAt===null?'Renews':'Period ends'} ${date(cancelAt||u.billing.periodEnd)}`:'No active subscription. No payment method required.';
   if(hasSubscription&&u.billing.monthlyAmount!=null)$('billing-plan').textContent=`${plan} · $${u.billing.monthlyAmount/100}/month · ${n(u.billing.monthlyCredits)} paid credits`;
   $('billing-manage').hidden=!u.billing?.subscription;$('billing-review').hidden=!u.billing?.hold;
   $('billing-close-checkout').hidden=!s.billingReady||hasSubscription;
