@@ -51,7 +51,7 @@ test('OAuth credentials cannot manage website sessions, API keys, billing or RES
 test('unsupported metadata clients and unregistered redirects are rejected before consent',async()=>{
   const s=await setup();assert.equal((await s.start({client_id:'https://127.0.0.1/private.json'})).status,400);assert.equal((await s.start({redirect_uri:'https://attacker.example/callback'})).status,400);assert.equal((await s.start({scope:'billing:write'})).status,400);
 });
-test('all three Muse callback URLs can request page access and refresh, but not crawl scopes',async()=>{
+test('all three Muse callback URLs receive restricted 61-minute tokens and refresh without crawl scopes',async()=>{
   const s=await setup(),museRedirects=['https://agent.meta.ai/api/hatch/oauth/callback','https://muse.ai/api/hatch/oauth/callback','https://platform.muse.ai/oauth/credential-test/callback'];
   const registration=await s.oauth.handle(s.request('/oauth/register',{
     body:{client_name:'Muse',redirect_uris:museRedirects,token_endpoint_auth_method:'none',grant_types:['authorization_code','refresh_token'],response_types:['code']},
@@ -62,7 +62,28 @@ test('all three Muse callback URLs can request page access and refresh, but not 
   for(const redirectUri of museRedirects){
     const params=new URLSearchParams({client_id:client.client_id,response_type:'code',redirect_uri:redirectUri,
       scope:'account:read web:read offline_access',state:'test-muse-state',code_challenge:await challenge(),code_challenge_method:'S256',resource});
-    assert.equal((await s.oauth.handle(s.request('/oauth/authorize?'+params))).status,200);
+    const consent=await s.oauth.handle(s.request('/oauth/authorize?'+params));
+    assert.equal(consent.status,200);
+    const handle=(await consent.text()).match(/name="handle" value="([^"]+)"/)[1];
+    const cookie=SESSION_COOKIE+'='+s.session+'; '+consent.headers.getSetCookie().map(value=>value.split(';')[0]).join('; ');
+    const form=new URLSearchParams({handle,userId:'customer-a',decision:'approve'});
+    for(const scope of ['account:read','web:read','offline_access'])form.append('scope',scope);
+    const approved=await s.oauth.handle(s.request('/oauth/authorize',{body:form.toString(),cookie}));
+    assert.equal(approved.status,200);
+    const code=new URL((await approved.json()).redirectTo).searchParams.get('code');
+    const exchange=body=>s.oauth.handle(s.request('/oauth/token',{body:new URLSearchParams({client_id:client.client_id,resource,...body}).toString()}));
+    const exchanged=await exchange({grant_type:'authorization_code',code,redirect_uri:redirectUri,code_verifier:verifier});
+    assert.equal(exchanged.status,200);
+    const tokens=await exchanged.json();
+    assert.equal(tokens.expires_in,3660);
+    const refreshed=await exchange({grant_type:'refresh_token',refresh_token:tokens.refresh_token});
+    assert.equal(refreshed.status,200);
+    const next=await refreshed.json();
+    assert.equal(next.expires_in,3660);
+    const identity=await s.oauth.validate(next.access_token,resource);
+    assert.equal(identity.oauthOrigin,new URL(redirectUri).origin);
+    assert.equal(hasToolScope(identity,'get_url_markdown'),true);
+    assert.equal(hasToolScope(identity,'start_crawl'),false);
     params.set('scope','account:read web:read crawl:write');
     const denied=await s.oauth.handle(s.request('/oauth/authorize?'+params));
     assert.equal(denied.status,400);
