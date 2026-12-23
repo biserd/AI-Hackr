@@ -14,3 +14,22 @@ test('staging is excluded from indexing while production remains crawlable',asyn
   const production=await publicSite(new Request('https://aihackr.com/docs'),env);assert.equal(production.headers.get('x-robots-tag'),null);assert.match(production.headers.get('content-security-policy'),/script-src 'self' 'sha256-testhash'/);
   const head=await publicSite(new Request('https://aihackr.com/docs',{method:'HEAD'}),env);assert.equal(head.status,200);assert.equal(await head.text(),'');
 });
+test('Muse ownership challenge serves only the configured token as plain text',async()=>{
+  const token='a'.repeat(64);
+  const challengeEnv={ASSETS:{fetch:async request=>{
+    const path=new URL(request).pathname;
+    if(path==='/.well-known/muse-challenge.txt')return new Response('muse-challenge='+token+'\n');
+    return new Response(path,{status:200});
+  }}};
+  const base='https://aihackr.com/.well-known/muse-challenge/';
+  const response=await publicSite(new Request(base+token),challengeEnv);
+  assert.equal(response.status,200);
+  assert.equal(await response.text(),'muse-challenge='+token);
+  assert.match(response.headers.get('content-type'),/^text\/plain/);
+  assert.equal(response.headers.get('x-robots-tag'),'noindex');
+  assert.equal((await publicSite(new Request(base+'b'.repeat(64)),challengeEnv)).status,404);
+  const head=await publicSite(new Request(base+token,{method:'HEAD'}),challengeEnv);
+  assert.equal(head.status,200);
+  assert.equal(await head.text(),'');
+  assert.equal((await publicSite(new Request('https://aihackr.com/.well-known/openai-apps-challenge'),challengeEnv)).status,200);
+});

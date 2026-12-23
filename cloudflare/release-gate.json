@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-23T19:46:08.177Z",
+  "checkedAt": "2026-12-23T20:08:16.945Z",
   "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
   "engine": "cloudflare-browser-run",
   "checks": {
@@ -29,7 +29,7 @@
     }
   },
   "passed": true,
-  "retainedCrawlId": "a1738d03-7c62-41e0-b9e3-23a2d03ba03c",
+  "retainedCrawlId": "57fa2780-9d95-4e8d-bdd1-a2430ce432af",
   "paginationPages": 12,
   "cancellationVerified": true,
   "mcpCrawlLifecycleVerified": true,
@@ -44,12 +44,12 @@
     "cancel_crawl",
     "get_account"
   ],
-  "customerAccountGuardsVerifiedAt": "2026-12-23T19:46:52.766Z",
+  "customerAccountGuardsVerifiedAt": "2026-12-23T20:09:02.618Z",
   "persistenceAcrossWorkerRedeploy": true,
-  "redeployVerifiedAt": "2026-12-23T19:58:43.837Z",
+  "redeployVerifiedAt": "2026-12-23T20:10:23.187Z",
   "billing": {
-    "checkedAt": "2026-12-23T19:57:34.414Z",
-    "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
+    "checkedAt": "2026-12-23T20:09:21.115Z",
+    "sourceDigest": "6bdc4484455a7f301e9b7521037a5f4cef7cc0aec6b7fb330072a5d7533d1a45",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
     "livemode": false,
     "checks": {
@@ -103,13 +103,13 @@
         "heldAfter": 0
       }
     },
-    "stagingVersion": "0deb0589-e534-4bb2-a6d1-c3dc87cb7e77",
+    "stagingVersion": "598a7e06-5ca1-431e-a689-76f57077a05a",
     "passed": true
   },
   "site": {
-    "checkedAt": "2026-12-23T19:41:01.622Z",
+    "checkedAt": "2026-12-23T20:08:16.645Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
+    "sourceDigest": "6bdc4484455a7f301e9b7521037a5f4cef7cc0aec6b7fb330072a5d7533d1a45",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -133,6 +133,9 @@
         "passed": true
       },
       "queryCanonical": {
+        "passed": true
+      },
+      "museOwnershipChallenge": {
         "passed": true
       }
     },
@@ -581,9 +584,9 @@
     ]
   },
   "oauth": {
-    "checkedAt": "2026-12-23T19:57:02.797Z",
+    "checkedAt": "2026-12-23T20:08:16.952Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
+    "sourceDigest": "6bdc4484455a7f301e9b7521037a5f4cef7cc0aec6b7fb330072a5d7533d1a45",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -607,8 +610,8 @@
       },
       "customerCreditSettlement": {
         "passed": true,
-        "availableBefore": 8648,
-        "availableAfter": 8647,
+        "availableBefore": 8639,
+        "availableAfter": 8638,
         "charged": 1,
         "heldAfter": 0
       },
@@ -632,12 +635,12 @@
       }
     },
     "accountFingerprint": "1e5ca11420126c9ba3d472aab6352401ec95c4ba372fe85c3b54124548c6e2c9",
-    "redeployVersion": "0deb0589-e534-4bb2-a6d1-c3dc87cb7e77"
+    "redeployVersion": "598a7e06-5ca1-431e-a689-76f57077a05a"
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-23T19:41:06.721Z",
+    "checkedAt": "2026-12-23T20:08:21.045Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
+    "sourceDigest": "6bdc4484455a7f301e9b7521037a5f4cef7cc0aec6b7fb330072a5d7533d1a45",
     "passed": true,
     "checks": {
       "discovery": {
@@ -681,8 +684,8 @@
     }
   },
   "customerPortal": {
-    "checkedAt": "2026-12-23T19:57:34.414Z",
-    "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
+    "checkedAt": "2026-12-23T20:09:21.115Z",
+    "sourceDigest": "6bdc4484455a7f301e9b7521037a5f4cef7cc0aec6b7fb330072a5d7533d1a45",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
     "livemode": false,
     "checks": {
@@ -721,11 +724,11 @@
         "passed": true
       }
     },
-    "stagingVersion": "0deb0589-e534-4bb2-a6d1-c3dc87cb7e77",
+    "stagingVersion": "598a7e06-5ca1-431e-a689-76f57077a05a",
     "passed": true
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
+  "sourceDigest": "6bdc4484455a7f301e9b7521037a5f4cef7cc0aec6b7fb330072a5d7533d1a45",
   "portalVerified": true,
-  "stagingVersion": "0deb0589-e534-4bb2-a6d1-c3dc87cb7e77"
+  "stagingVersion": "598a7e06-5ca1-431e-a689-76f57077a05a"
 }

@@ -16,6 +16,18 @@ export async function publicSite(request,env){
     const asset=await env.ASSETS.fetch(new URL(path,url));
     return new Response(request.method==='HEAD'?null:asset.body,{status:asset.status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=60','X-Robots-Tag':'noindex'}});
   }
+  const museChallenge=path.match(/^\/\.well-known\/muse-challenge\/([a-f0-9]{64})$/);
+  if(museChallenge){
+    // Only the operator-provisioned challenge is valid. Echoing an arbitrary
+    // requested token would let another developer claim this host.
+    const asset=await env.ASSETS.fetch(new URL('/.well-known/muse-challenge.txt',url));
+    const text=asset.ok?(await asset.text()).trim():'';
+    const valid=text==='muse-challenge='+museChallenge[1];
+    return new Response(valid&&request.method==='GET'?text:null,{
+      status:valid?200:404,
+      headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex','X-Content-Type-Options':'nosniff'},
+    });
+  }
   const target=aliases.get(path)??(path.endsWith('/')&&routes.has(path.slice(0,-1))?path.slice(0,-1):null);
   if(target!==null&&target!==undefined){url.pathname=target;return new Response(null,{status:308,headers:{Location:url.href,...(stage?{'X-Robots-Tag':'noindex, nofollow'}:{})}});}
   if(path==='/robots.txt'&&stage)return new Response(request.method==='HEAD'?null:'User-agent: *\nDisallow: /\n',{headers:{'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex, nofollow'}});

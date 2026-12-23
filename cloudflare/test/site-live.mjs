@@ -35,4 +35,12 @@ if(production){
 report.checks.analyticsBoundary={passed:true,frameStatus:measurement.status};
 assert.equal((await get('/api/session')).status,401);assert.equal((await get('/api/keys')).status,401);assert.equal((await get('/api/capabilities')).headers.get('x-robots-tag'),'noindex');report.checks.privateRoutes={passed:true};
 const tagged=await get('/blog?utm_source=verification');assert.equal(tagged.status,200);assert((await tagged.text()).includes('href="https://aihackr.com/blog"'));report.checks.queryCanonical={passed:true};
+const challenge=(await readFile(new URL('.well-known/muse-challenge.txt',directory),'utf8')).trim();
+assert.match(challenge,/^muse-challenge=[a-f0-9]{64}$/);
+const challengeResponse=await get('/.well-known/muse-challenge/'+challenge.slice('muse-challenge='.length));
+assert.equal(challengeResponse.status,200);
+assert.match(challengeResponse.headers.get('content-type'),/^text\/plain/);
+assert.equal(await challengeResponse.text(),challenge);
+assert.equal((await get('/.well-known/muse-challenge/'+'0'.repeat(64))).status,404);
+report.checks.museOwnershipChallenge={passed:true};
 report.passed=true;await mkdir(new URL('../reports/',import.meta.url),{recursive:true});await writeFile(new URL(production?'../reports/site-production.json':'../reports/site-staging.json',import.meta.url),JSON.stringify(report,null,2)+'\n');console.log('PASS live '+report.pages.length+' pages, source parity, CSP, aliases, real 404, index controls, feeds, search index, assets and private-route guards.');
