@@ -12,6 +12,8 @@ The MCP configuration declares OAuth with ChatGPT CIMD preference, the canonical
 
 The server exposes the eight official Cloudflare OSS browser/crawl tools plus AIHackr's `get_account` profile tool. Upstream handlers remain unchanged at commit `a21972e219289337731a066befb5c66886b9ce7b`. OAuth uses the official `@cloudflare/workers-oauth-provider` library, with its KV-shaped storage interface backed by the existing SQLite Durable Object.
 
-This package is not a published public-directory plugin. Public submission still requires domain verification, listing/reviewer information and actual privacy/terms pages.
+## Try one page
 
-Official references: https://developers.openai.com/plugins/build/auth and https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication
+Ask “Summarize https://example.com in one sentence and cite the page.” One successful Markdown read costs one credit. No crawl or profile lookup is needed. For a single page, start with Markdown and reuse the result for follow-up questions.
+
+Version 0.9.0 keeps the published endpoint and OAuth permissions. It updates tool selection, polling, error recovery and starter prompts. Contact hello@aitracker.com for support.

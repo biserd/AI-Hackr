@@ -1,3 +1,4 @@
+import {safeGroup,addToolCounts} from './mcp-metrics.mjs';
 import {reason} from './diagnostics.mjs';
 import {boundedJson,json,onlyKeys,reject} from './policy.mjs';
 import {authorized} from './gateway.mjs';
@@ -62,6 +63,7 @@ export async function note(tx,id,event,at,extra={}){
       if(!units)add('failedMs',extra.browserMs);
     }
     if(units>0){
+      if(channel==='mcp')add('mcp_jobs_'+safeGroup(extra.client)+'_count');
       add('success');add(operation);add(channel??'unknown');add('units',units);
       m.milestones.success??=at;m.last.success=at;
       m.milestones[channel??'unknown']??=at;
@@ -131,6 +133,7 @@ export async function aggregate(accounts,{after,excludeEmails,asOf}){
     if(held)add('accountsWithHolds');
     if(user.createdAt>asOf-30*DAY)add('newAccounts');
     if(b?.status==='active'&&!b.hold){add('subscribers');add('mrrCents',b.monthlyAmount??0);add(b.plan+'Active');}
+    addToolCounts(await storage.get('mcp-counts:'+id),asOf,add);
     if(!m)continue;
     const first=m.milestones;
     if(first.success&&first.success>=asOf-30*DAY)add('newSuccess');

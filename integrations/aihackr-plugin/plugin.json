@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "aihackr",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Read public websites, extract structured data and run bounded crawls through your linked AIHackr account.",
   "author": {
     "name": "Big Apple Digital LLC",
@@ -27,9 +27,9 @@
         "websiteURL": "https://aihackr.com",
         "brandColor": "#D94C1C",
         "defaultPrompt": [
-          "Read this public webpage and summarize it with a source link.",
-          "Extract structured information from this URL.",
-          "Crawl this website with a maximum of two pages."
+          "Summarize https://example.com in one sentence and cite the page.",
+          "List the links on https://example.com.",
+          "Read https://example.com and return its title and description as JSON."
         ],
         "supportURL": "https://aihackr.com/support",
         "privacyPolicyURL": "https://aihackr.com/privacy",
@@ -103,7 +103,7 @@
         "commerce_description": "Tool calls use credits purchased on the AIHackr website. Subscriptions and payment details are managed in the AIHackr dashboard."
       },
       "publication": {
-        "release_notes": "Initial OAuth release with account linking, public webpage tools, bounded crawls, shared account credits and connection revocation."
+        "release_notes": "Adds ready-to-run examples, Markdown-first reading, smaller crawls, safer polling and guidance for handling errors without repeating paid work. Updates the support email."
       }
     }
   }

@@ -48,6 +48,8 @@ try{
   assert.equal(init.status,200,await init.clone().text());assert.match(await init.text(),/protocolVersion/);
   const list=await rpc('tools/list');assert.equal(list.status,200);
   const raw=await list.text();
+  assert(!raw.includes('kitesurf'));
+  assert.match(raw,/"maximum":100/);
   for(const name of ['get_url_markdown','get_url_links','get_url_json','get_url_html_content','scrape_url_elements','start_crawl','get_crawl_result','cancel_crawl','get_account']){
     assert(raw.includes('"'+name+'"'),name);
     const result=await rpc('tools/call',{name,arguments:{}});
@@ -122,6 +124,10 @@ try{
     const res=await callTool(access_token,'get_url_markdown',{url:'https://fixtures.aihackr.com/burst-'+i});
     assert.equal(res.status,200);assert.match(await res.text(),/Preview page/);
   }));
+  const direct=await callTool(credential,'get_url_markdown',{url:'https://fixtures.aihackr.com/invalid'});
+  assert.match(await direct.text(),/"isError":true/);
+  const restricted=await callTool(access_token,'start_crawl',{url:'https://fixtures.aihackr.com/',limit:1});
+  assert.match(await restricted.text(),/insufficient_scope/);
   const peak=await (await mf.dispatchFetch(origin+'/test/peak')).json();
   assert.equal(peak,3,'provider concurrency '+peak);
   const failed=await mf.dispatchFetch(origin+'/v2/scrape',{headers:{...headers,'idempotency-key':randomUUID()},method:'POST',body:JSON.stringify({url:'https://fixtures.aihackr.com/invalid'})});
@@ -136,6 +142,12 @@ try{
   assert.equal((await callTool(fresh.access_token,'get_account',{})).status,401);
   const end=await (await post('/api/internal/growth',{},true)).json();
   assert.equal(end.totals.mcp30,8);
+  assert.equal(end.totals.mcp_jobs_oauth_count30,8);
+  assert.equal(end.totals.mcp_client_oauth_ok30,8);
+  assert.equal(end.totals.mcp_client_key_error30,1);
+  assert.equal(end.totals.mcp_issue_permission30,1);
+  assert.equal(end.totals.mcp_issue_PROVIDER_INPUT30,1);
+  assert.equal(end.totals.mcp_tool_get_url_markdown_error30,1);
   assert.equal(end.totals.units30,9);
   assert.equal(end.totals.failure_rest_scrape_PROVIDER_INPUT_count30,1);
   console.log('PASS sign-in retry, seven concurrent MCP calls, credit and failure accounting');

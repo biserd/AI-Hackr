@@ -56,7 +56,11 @@ export class BrowserService {
     }
     try{
       if((this.openUntil??0)>Date.now())reject('ENGINE_UNAVAILABLE','Browser temporarily unavailable. Retry in one minute.',503);
-      await this.reserve(operation==='crawl'?units:1);if(this.env.CUSTOMER_ID)await directoryCall(this.env,'creditReserve',this.env.CUSTOMER_ID,id,units,{operation,url:payload.url,channel:channelContext.getStore()??'unknown'});}
+      await this.reserve(operation==='crawl'?units:1);
+      const source=channelContext.getStore();
+      const tags=source?.channel==='mcp'?{channel:'mcp',client:source.client}:{channel:source??'unknown'};
+      if(this.env.CUSTOMER_ID)await directoryCall(this.env,'creditReserve',this.env.CUSTOMER_ID,id,units,{operation,url:payload.url,...tags});
+    }
     catch(error){problem('admission',error.code);await this.failOperation(id,error);throw error;}
     return {id};
   }
@@ -221,8 +225,9 @@ export class BrowserService {
     if (payload.render) Object.assign(payload,{gotoOptions:{waitUntil:'networkidle2',timeout:30000},rejectResourceTypes:['image','media','font']});
     const replayId=operationContext.getStore();if(replayId&&await this.storage.get('operation:'+replayId))return (await this.begin('crawl',payload,limit)).cached;
     await this.indexJobs();const jobs = await this.storage.list({ prefix:'active-crawl:',limit:100 });
+    // A second slot is free when there is only one existing job. Avoid blocking on a poll.
     let active = 0;
-    for (const [,jobId] of jobs) {const job=await this.storage.get('job:'+jobId);if(job&&job.expiresAt > Date.now()) {
+    if(jobs.size>=2)for (const [,jobId] of jobs) {const job=await this.storage.get('job:'+jobId);if(job&&job.expiresAt > Date.now()) {
       const update=await this.getCrawl(job.id);if(!terminal(update.providerStatus))active++;
     }}
     if (active >= 2) reject('RATE_LIMITED','At most two managed crawl jobs may run at once.',429);
