@@ -97,9 +97,14 @@ export class AccountService {
     const user=await this.storage.get('user:'+record.userId);return user?{id:user.id,email:user.email,trialReserved:user.trialReserved,trialLimit:user.trialLimit,kind}:null;
   }
   async reviewerLogin(email,password,ip,expectedHash,expiresAt,reviewer='openai'){
-    const muse=reviewer==='muse';
-    const reviewerEmail=muse?'muse-review@aihackr.com':'plugin-review@aihackr.com';
-    const reviewerKey=muse?'reviewer:muse:user-id':'reviewer:user-id';
+    const profiles={
+      openai:{email:'plugin-review@aihackr.com',key:'reviewer:user-id'},
+      muse:{email:'muse-review@aihackr.com',key:'reviewer:muse:user-id'},
+      'muse-2':{email:'muse-review-2@aihackr.com',key:'reviewer:muse-2:user-id'},
+    };
+    const profile=profiles[reviewer];
+    if(!Object.hasOwn(profiles,reviewer))reject('NOT_FOUND','Reviewer sign-in is unavailable.',404);
+    const {email:reviewerEmail,key:reviewerKey}=profile;
     const expiry=Date.parse(expiresAt);
     if(!/^[a-f0-9]{64}$/.test(expectedHash??'')||!Number.isFinite(expiry)||expiry<=this.now())reject('NOT_FOUND','Reviewer sign-in is unavailable.',404);
     if(typeof password!=='string'||password.length<32||password.length>128)reject('AUTH_REQUIRED','Invalid review credentials.',401);
