@@ -34,3 +34,17 @@ test('review credentials fail closed when absent or expired and cannot select an
   await assert.rejects(accounts.reviewerLogin('plugin-review@aihackr.com',password,'203.0.113.10',hash,expiry),{status:429});
   assert.equal(await storage.get('reviewer:user-id'),undefined);
 });
+
+test('Muse has its own reviewer identity and credential independently of OpenAI',async()=>{
+  const storage=new Storage(),now=Date.parse('2026-11-10T12:00:00Z');
+  const accounts=new AccountService(storage,{now:()=>now,monthlyFreeCredits:1200});
+  const openaiPassword='test-openai-password-with-at-least-32-characters';
+  const musePassword='test-muse-password-with-at-least-32-characters';
+  const openaiHash=await digest(openaiPassword),museHash=await digest(musePassword),expiry='2026-12-10T00:00:00Z';
+  const openai=await accounts.reviewerLogin('plugin-review@aihackr.com',openaiPassword,'203.0.113.10',openaiHash,expiry);
+  const muse=await accounts.reviewerLogin('muse-review@aihackr.com',musePassword,'203.0.113.10',museHash,expiry,'muse');
+  assert.notEqual((await accounts.authenticate(openai.session)).id,(await accounts.authenticate(muse.session)).id);
+  assert.equal((await accounts.authenticate(muse.session)).email,'muse-review@aihackr.com');
+  await assert.rejects(accounts.reviewerLogin('plugin-review@aihackr.com',musePassword,'203.0.113.10',museHash,expiry,'muse'),{status:401});
+  await assert.rejects(accounts.reviewerLogin('muse-review@aihackr.com',openaiPassword,'203.0.113.10',museHash,expiry,'muse'),{status:401});
+});

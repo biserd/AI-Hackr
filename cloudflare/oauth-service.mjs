@@ -5,6 +5,7 @@ import {boundedText,errorResponse,json,reject} from './policy.mjs';
 import {OAUTH_SCOPES,oauthIssuer,oauthResource} from './oauth-config.mjs';
 import {OAuthStorage} from './oauth-storage.mjs';
 import {consentPage} from './oauth-page.mjs';
+import {isMuseRedirect,MUSE_SCOPES} from './muse-policy.mjs';
 
 const csp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 const safeHeaders={'Cache-Control':'no-store',Pragma:'no-cache','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':csp};
@@ -36,6 +37,9 @@ export class OAuthService {
     if(parsed.codeChallengeMethod!=='S256'||!/^[-_A-Za-z0-9]{43}$/.test(parsed.codeChallenge??''))reject('invalid_request','S256 PKCE is required for every application.');
     if(!parsed.scope.length)parsed.scope=['account:read','web:read'];parsed.scope=[...new Set(parsed.scope)];
     if(parsed.scope.some(s=>!Object.hasOwn(OAUTH_SCOPES,s)))reject('invalid_scope','An unsupported permission was requested.');
+    if(isMuseRedirect(parsed.redirectUri)&&parsed.scope.some(s=>!MUSE_SCOPES.has(s))){
+      reject('invalid_scope','Muse may request account:read, web:read and offline_access only.');
+    }
     const details=await this.api.describeConsent(parsed),consent=await this.api.beginConsent(parsed);
     await this.storage.put('oauth-ui:'+await digest(consent.handle),{scopes:parsed.scope,expiresAt:Date.now()+600000});
     const headers=new Headers(consent.headers);for(const [key,value]of Object.entries(safeHeaders))headers.set(key,value);headers.set('Content-Type','text/html; charset=utf-8');
@@ -54,7 +58,7 @@ export class OAuthService {
       const grants=await this.api.listUserGrants(user.id,{limit:50});if(grants.items.filter(g=>!g.expiresAt||g.expiresAt>Date.now()/1000).length>=20)reject('LIMIT_EXCEEDED','Disconnect an application before adding another.');
       const approved=await this.api.approveConsent(request,handle,{scope}),details=await this.api.describeConsent(approved.request);
       ({redirectTo}=await this.api.completeAuthorization({request:approved.request,userId:user.id,metadata:{name:details.clientName.slice(0,100),domain:details.clientDomain??null,redirectHost:details.redirectHost},scope,props:{userId:user.id,clientOrigin:new URL(approved.request.redirectUri).origin}}));headers=approved.headers;
-      await this.storage.transaction(tx=>note(tx,user.id,'mcpConnected',Date.now())).catch(()=>console.warn('MCP_METRIC_UNAVAILABLE'));
+      if(!isMuseRedirect(approved.request.redirectUri))await this.storage.transaction(tx=>note(tx,user.id,'mcpConnected',Date.now())).catch(()=>console.warn('MCP_METRIC_UNAVAILABLE'));
     }
     await this.storage.delete(key);for(const [key,value]of Object.entries(safeHeaders))headers.set(key,value);
     if(request.headers.get('accept')?.includes('application/json')){headers.delete('Location');headers.set('Content-Type','application/json');return new Response(JSON.stringify({redirectTo}),{headers});}

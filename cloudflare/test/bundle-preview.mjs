@@ -33,11 +33,17 @@ const mf=new Miniflare(convertV4MiniflareOptions({
   ],
   compatibilityDate:'2026-11-08',compatibilityFlags:['nodejs_compat','global_fetch_strictly_public'],
   durableObjects:{ACCOUNT_DIRECTORY:{className:'AccountDirectory',useSQLite:true},BROWSER_WORKSPACE:{className:'BrowserWorkspace',useSQLite:true}},
-  bindings:{CLOUDFLARE_ACCOUNT_ID:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",OAUTH_ISSUER:origin,AIHACKR_API_KEY:key,DAILY_PAGE_LIMIT:'1000'},
+  bindings:{CLOUDFLARE_ACCOUNT_ID:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",OAUTH_ISSUER:origin,AIHACKR_API_KEY:key,DAILY_PAGE_LIMIT:'1000',CLOUDFLARE_BROWSER_TOKEN:'test-only-browser-token'},
   outboundService:req=>{
     const url=new URL(req.url);
     if(url.hostname==='cloudflare-dns.com')return Response.json({Answer:[{type:1,data:'1.1.1.1'}]});
     if(url.hostname==='fixtures.aihackr.com'&&url.pathname==='/robots.txt')return new Response('User-agent: *\\nAllow: /');
+    if(url.hostname==='api.cloudflare.com'&&url.pathname.endsWith('/browser-run/markdown')&&url.searchParams.get('cacheTTL')==='0'){
+      return req.json().then(body=>{
+        assert(body.rejectRequestPattern?.length);
+        return Response.json({success:true,result:'# Muse preview page',meta:{status:200,finalUrl:body.url}});
+      });
+    }
     return new Response('External requests disabled',{status:403});
   }
 }));
@@ -153,5 +159,42 @@ try{
   console.log('PASS sign-in retry, seven concurrent MCP calls, credit and failure accounting');
   assert.equal(end.totals.mcpConnected,1);assert.equal(end.totals.repeat,1);
   console.log('PASS synthetic OAuth registration, consent, PKCE, MCP read, repeat use, refresh and disconnect');
+  const museRedirect='https://agent.meta.ai/api/hatch/oauth/callback';
+  const museReg=await post('/oauth/register',{client_name:'Muse preview fixture',redirect_uris:[museRedirect],grant_types:['authorization_code','refresh_token'],response_types:['code'],token_endpoint_auth_method:'none',scope});
+  assert.equal(museReg.status,201);
+  const museClient=(await museReg.json()).client_id;
+  const museParams=new URLSearchParams({client_id:museClient,redirect_uri:museRedirect,response_type:'code',resource,scope,state:randomUUID(),code_challenge:challenge,code_challenge_method:'S256'});
+  const musePrompt=await mf.dispatchFetch(origin+'/oauth/authorize?'+museParams,{headers:{cookie}});
+  assert.equal(musePrompt.status,200);
+  const museHandle=(await musePrompt.text()).match(/name="handle" value="([^"]+)"/)?.[1];
+  const museForm=new URLSearchParams({handle:museHandle,userId:session.user.id,decision:'approve'});
+  for(const permission of scope.split(' '))museForm.append('scope',permission);
+  const museDecision=await formPost('/oauth/authorize',museForm,[cookie,...musePrompt.headers.getSetCookie().map(c=>c.split(';')[0])].join('; '));
+  assert.equal(museDecision.status,200);
+  const museCallback=new URL((await museDecision.json()).redirectTo);
+  const museTokens=await formPost('/oauth/token',new URLSearchParams({client_id:museClient,resource,code:museCallback.searchParams.get('code'),grant_type:'authorization_code',redirect_uri:museRedirect,code_verifier:verifier}));
+  assert.equal(museTokens.status,200);
+  const museAccess=(await museTokens.json()).access_token;
+  const museList=await mf.dispatchFetch(resource,{method:'POST',headers:{authorization:'Bearer '+museAccess,'content-type':'application/json',accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:43,method:'tools/list',params:{}})});
+  assert.equal(museList.status,200);
+  const museTools=await museList.text();
+  for(const name of ['get_account','get_url_markdown','get_url_json','scrape_url_elements'])assert(museTools.includes('"'+name+'"'));
+  for(const name of ['start_crawl','get_crawl_result','cancel_crawl','get_url_html_content','get_url_links'])assert(!museTools.includes('"'+name+'"'));
+  const musePage=await callTool(museAccess,'get_url_markdown',{url:'https://fixtures.aihackr.com/muse-private-marker'});
+  assert.equal(musePage.status,200);
+  assert.match(await musePage.text(),/Muse preview page/);
+  const museBalance=await (await mf.dispatchFetch(origin+'/api/session',{headers:{cookie}})).json();
+  assert.equal(museBalance.usage.available,1190);
+  assert.equal(museBalance.usage.held,0);
+  const jobs=await (await mf.dispatchFetch(origin+'/api/jobs',{headers:{cookie}})).text();
+  const usage=await (await mf.dispatchFetch(origin+'/api/usage',{headers:{cookie}})).text();
+  assert.doesNotMatch(jobs,/muse-private-marker/);
+  assert.doesNotMatch(usage,/muse-private-marker/);
+  const museConnections=await (await mf.dispatchFetch(origin+'/oauth/connections',{headers:{cookie}})).json();
+  const museGrant=museConnections.items.find(item=>item.redirectHost==='agent.meta.ai');
+  assert(museGrant);
+  assert.equal((await mf.dispatchFetch(origin+'/oauth/connections/'+museGrant.id,{method:'DELETE',headers:{origin,cookie}})).status,200);
+  assert.equal((await callTool(museAccess,'get_account',{})).status,401);
+  console.log('PASS Muse OAuth and scoped tool discovery, transient Markdown, shared credits, no retained URL, and revocation.');
   console.log('PASS Worker bundle with SQLite objects, public MCP initialize and nine tools, all calls protected, OAuth metadata, credential guards, signal and operator reporting');
 }finally{await mf.dispose();}

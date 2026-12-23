@@ -68,7 +68,9 @@ export class CreditLedger {
     const s=await this.state(tx,userId);let remaining=units;
     for(const a of h.allocations){const g=s.grants.find(g=>g.id===a.grant);if(!g)throw new Error('Missing credit grant');const charged=Math.min(remaining,a.units);g.held-=a.units;g.spent+=charged;remaining-=charged;}
     Object.assign(h,{status:'settled',charged:units,released:h.units-units,settledAt:this.now()});
-    if(['scrape','map','extract','crawl'].includes(h.operation))await note(tx,userId,'settlement',h.settledAt,{operation:h.operation,channel:h.channel,client:h.client,units,browserMs,failure,tier:s.billing?.status==='active'?s.billing.plan:'free'});
+    // Transient integrations use the same balance and ledger without adding
+    // their activity to the account-level acquisition or campaign metrics.
+    if(!h.transient&&['scrape','map','extract','crawl'].includes(h.operation))await note(tx,userId,'settlement',h.settledAt,{operation:h.operation,channel:h.channel,client:h.client,units,browserMs,failure,tier:s.billing?.status==='active'?s.billing.plan:'free'});
     await tx.put(key,h);await tx.put('credits:'+userId,s);await this.entry(tx,userId,{type:'settle',operationId:id,units,returned:h.released,operation:h.operation,url:h.url});return h;
   });}
   async grant(userId,grant){return this.storage.transaction(async tx=>{

@@ -6,6 +6,7 @@ import {directoryCall} from './accounts.mjs';
 import {digest} from './accounts.mjs';
 import {operationContext} from './operations.mjs';
 import { ServiceError, reject, integer, validatePublicUrl, boundedText, onlyKeys } from './policy.mjs';
+import {museBlockedRequest, requireMuseTarget} from './muse-policy.mjs';
 
 const userAgent = 'AIHackr/0.3 (+https://aihackr.com/docs)';
 const origin = 'https://api.cloudflare.com/client/v4';
@@ -39,12 +40,17 @@ export class BrowserService {
     if(this.env.ACCOUNT_DIRECTORY&&pages&&!this.env.CUSTOMER_ID)await directoryCall(this.env,'reserve',pages,null);
   }
   async begin(operation,payload,units){
-    const id=operationContext.getStore()??crypto.randomUUID(),fingerprint=await digest(JSON.stringify({operation,payload}));
+    const source=channelContext.getStore();
+    const transient=source?.transient===true;
+    const id=transient?crypto.randomUUID():(operationContext.getStore()??crypto.randomUUID());
+    // For transient Muse requests retain only the journal needed to settle or
+    // release a credit hold, never the target, prompt or request fingerprint.
+    const requestDetails=transient?{transient:true}:{url:payload.url,fingerprint:await digest(JSON.stringify({operation,payload}))};
     const previous=await this.storage.transaction(async tx=>{
       const previous=await tx.get('operation:'+id);
-      if(previous){if(previous.fingerprint!==fingerprint)reject('IDEMPOTENCY_CONFLICT','This idempotency key was used for another request.',409);return previous;}
-      await tx.put('operation:'+id,{id,operation,url:payload.url,fingerprint,customerId:this.env.CUSTOMER_ID??null,status:'running',reserved:units,createdAt:Date.now(),expiresAt:Date.now()+7*86400000});
-      await tx.put('history:'+String(Date.now()).padStart(13,'0')+':'+id,id);
+      if(previous){if(previous.fingerprint!==requestDetails.fingerprint)reject('IDEMPOTENCY_CONFLICT','This idempotency key was used for another request.',409);return previous;}
+      await tx.put('operation:'+id,{id,operation,...requestDetails,customerId:this.env.CUSTOMER_ID??null,status:'running',reserved:units,createdAt:Date.now(),expiresAt:Date.now()+7*86400000});
+      if(!transient)await tx.put('history:'+String(Date.now()).padStart(13,'0')+':'+id,id);
       await tx.put('pending:'+id,id);
       await wakeSoon(tx);
     });
@@ -57,9 +63,8 @@ export class BrowserService {
     try{
       if((this.openUntil??0)>Date.now())reject('ENGINE_UNAVAILABLE','Browser temporarily unavailable. Retry in one minute.',503);
       await this.reserve(operation==='crawl'?units:1);
-      const source=channelContext.getStore();
       const tags=source?.channel==='mcp'?{channel:'mcp',client:source.client}:{channel:source??'unknown'};
-      if(this.env.CUSTOMER_ID)await directoryCall(this.env,'creditReserve',this.env.CUSTOMER_ID,id,units,{operation,url:payload.url,...tags});
+      if(this.env.CUSTOMER_ID)await directoryCall(this.env,'creditReserve',this.env.CUSTOMER_ID,id,units,{operation,...(transient?{transient:true}:{url:payload.url}),...tags});
     }
     catch(error){problem('admission',error.code);await this.failOperation(id,error);throw error;}
     return {id};
@@ -75,12 +80,20 @@ export class BrowserService {
       op.settled=true;
       await this.storage.put('operation:'+op.id,op);
     }
+    if(op.transient)await this.storage.delete('operation:'+op.id);
     await this.storage.delete('pending:'+op.id);
   }
   async completeOperation(id,result,charged,browserMs){
+    const op=await this.storage.get('operation:'+id);
+    if(op.transient){
+      Object.assign(op,{status:'completed',charged,browserMs:browserMs??null,finishedAt:Date.now()});
+      await this.storage.put('operation:'+id,op);
+      await this.finishCredits(op);
+      return result;
+    }
     const encoded=JSON.stringify(result),chunks=Math.ceil(encoded.length/16000);
     for(let i=0;i<chunks;i++)await this.storage.put(`output:${id}:${i}`,encoded.slice(i*16000,(i+1)*16000));
-    const op=await this.storage.get('operation:'+id);Object.assign(op,{status:'completed',charged,chunks,browserMs:browserMs??null,finishedAt:Date.now()});await this.storage.put('operation:'+id,op);
+    Object.assign(op,{status:'completed',charged,chunks,browserMs:browserMs??null,finishedAt:Date.now()});await this.storage.put('operation:'+id,op);
     await this.storage.put('expiry:'+String(op.expiresAt).padStart(13,'0')+':'+id,id);
     await this.finishCredits(op);
     return result;
@@ -146,6 +159,7 @@ export class BrowserService {
       let target = new URL('/robots.txt', url); let response;
       for (let i = 0; i < 4; i++) {
         await this.validateUrl(target.href);
+        if(channelContext.getStore()?.transient)requireMuseTarget(target.href);
         response = await this.fetcher(target, { redirect: 'manual', headers: { 'User-Agent': userAgent }, signal: AbortSignal.timeout(8000) });
         if (![301,302,303,307,308].includes(response.status)) break;
         const location = response.headers.get('location'); await response.body?.cancel();
@@ -168,7 +182,12 @@ export class BrowserService {
     onlyKeys(body, ['url','prompt','response_format','elements','visibleLinksOnly','gotoOptions','waitForSelector','browser']);
     if (!['markdown','content','links','json','scrape'].includes(action)) reject('CAPABILITY_UNAVAILABLE', 'This page operation is not exposed.', 404);
     if (body.browser) reject('UNSUPPORTED_OPTION', 'This workspace uses the default Chrome engine.');
-    const url = await this.validateUrl(body.url); await this.checkRobots(url);
+    const context=channelContext.getStore();
+    const transient=context?.transient===true;
+    if(transient&&!await context.verifyAccess?.())reject('AUTH_REQUIRED','Reconnect the application before retrieving a page.',401);
+    const url = await this.validateUrl(body.url);
+    if(transient)requireMuseTarget(url.href);
+    await this.checkRobots(url);
     if (action === 'json') {
       if (typeof body.prompt !== 'string' && !body.response_format) reject('INVALID_INPUT', 'Supply an extraction prompt or JSON schema.');
       if ((body.prompt?.length ?? 0) > 4000 || JSON.stringify(body.response_format ?? {}).length > 12000) reject('LIMIT_EXCEEDED', 'Extraction prompt or schema exceeds the workspace limit.');
@@ -179,6 +198,7 @@ export class BrowserService {
     const options = { timeout: 30000, waitUntil: 'networkidle2' };
     if (body.gotoOptions) { onlyKeys(body.gotoOptions, ['waitUntil','timeout']); if (!['load','domcontentloaded','networkidle0','networkidle2'].includes(body.gotoOptions.waitUntil ?? 'networkidle2')) reject('INVALID_INPUT','Unsupported page wait condition.'); options.waitUntil = body.gotoOptions.waitUntil ?? 'networkidle2'; options.timeout = integer(body.gotoOptions.timeout,30000,45000,'Page timeout',1000); }
     const payload = { ...body, url: url.href, gotoOptions: options, rejectResourceTypes: ['image','media','font'], userAgent };
+    if(transient)payload.rejectRequestPattern=[museBlockedRequest];
     delete payload.browser;
     if (body.waitForSelector !== undefined) {
       const selector = body.waitForSelector;
@@ -192,15 +212,21 @@ export class BrowserService {
     const started=await this.begin(operation,payload,units);if(started.cached)return started.cached;
     let result;
     const usage={};
-    try{result = await this.provider(action, 'POST', payload,'',usage);
+    try{result = await this.provider(action, 'POST', payload,transient?'?cacheTTL=0':'',usage);
     const final = result.meta?.finalUrl ?? url.href;
     await this.validateUrl(final);
+    if(transient){
+      requireMuseTarget(final);
+      for(const redirect of result.meta?.redirectChain??[])requireMuseTarget(redirect.url);
+    }
     if (result.meta?.status >= 400) throw Object.assign(new ServiceError('TARGET_ERROR', `Target returned HTTP ${result.meta.status}.`, 422),{category:targetReason(Number(result.meta.status))});
     if(result.result==null||result.result==='')reject('EMPTY_RESULT','The page returned no usable result.',422);
+    if(transient&&!await context.verifyAccess?.())reject('AUTH_REQUIRED','The application connection was disconnected before the result was returned.',401);
     }catch(error){await this.failOperation(started.id,error,usage.ms);throw error;}
     return this.completeOperation(started.id,result,units,usage.ms);
   }
   async createCrawl(body) {
+    if(channelContext.getStore()?.transient)reject('TARGET_RESTRICTED','Muse supports single-page retrieval only.',403);
     if (this.creatingCrawl) reject('RATE_LIMITED','Another crawl submission is in progress. Retry after it returns.',429);
     this.creatingCrawl = true;
     try { return await this.submitCrawl(body); }

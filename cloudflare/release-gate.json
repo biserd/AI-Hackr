@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-23T13:45:57.463Z",
+  "checkedAt": "2026-12-23T19:46:08.177Z",
   "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
   "engine": "cloudflare-browser-run",
   "checks": {
@@ -29,7 +29,7 @@
     }
   },
   "passed": true,
-  "retainedCrawlId": "d35f93e6-5e5e-4dc6-802d-cb46b82e6bf6",
+  "retainedCrawlId": "a1738d03-7c62-41e0-b9e3-23a2d03ba03c",
   "paginationPages": 12,
   "cancellationVerified": true,
   "mcpCrawlLifecycleVerified": true,
@@ -44,12 +44,12 @@
     "cancel_crawl",
     "get_account"
   ],
-  "customerAccountGuardsVerifiedAt": "2026-12-23T13:46:44.077Z",
+  "customerAccountGuardsVerifiedAt": "2026-12-23T19:46:52.766Z",
   "persistenceAcrossWorkerRedeploy": true,
-  "redeployVerifiedAt": "2026-12-23T13:47:40.352Z",
+  "redeployVerifiedAt": "2026-12-23T19:58:43.837Z",
   "billing": {
-    "checkedAt": "2026-12-23T13:46:50.755Z",
-    "sourceDigest": "1060f7aa9a094539a0c66b9813e30e7576d50211171f454a34f1fa0054644a6f",
+    "checkedAt": "2026-12-23T19:57:34.414Z",
+    "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
     "livemode": false,
     "checks": {
@@ -103,13 +103,13 @@
         "heldAfter": 0
       }
     },
-    "stagingVersion": "cdc5b774-6b29-444c-99f1-d5830f442202",
+    "stagingVersion": "0deb0589-e534-4bb2-a6d1-c3dc87cb7e77",
     "passed": true
   },
   "site": {
-    "checkedAt": "2026-12-23T13:47:40.488Z",
+    "checkedAt": "2026-12-23T19:41:01.622Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "1060f7aa9a094539a0c66b9813e30e7576d50211171f454a34f1fa0054644a6f",
+    "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -581,9 +581,9 @@
     ]
   },
   "oauth": {
-    "checkedAt": "2026-12-23T13:46:02.677Z",
+    "checkedAt": "2026-12-23T19:57:02.797Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "1060f7aa9a094539a0c66b9813e30e7576d50211171f454a34f1fa0054644a6f",
+    "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -607,8 +607,8 @@
       },
       "customerCreditSettlement": {
         "passed": true,
-        "availableBefore": 8657,
-        "availableAfter": 8656,
+        "availableBefore": 8648,
+        "availableAfter": 8647,
         "charged": 1,
         "heldAfter": 0
       },
@@ -632,12 +632,12 @@
       }
     },
     "accountFingerprint": "1e5ca11420126c9ba3d472aab6352401ec95c4ba372fe85c3b54124548c6e2c9",
-    "redeployVersion": "cdc5b774-6b29-444c-99f1-d5830f442202"
+    "redeployVersion": "0deb0589-e534-4bb2-a6d1-c3dc87cb7e77"
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-23T13:47:46.910Z",
+    "checkedAt": "2026-12-23T19:41:06.721Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "1060f7aa9a094539a0c66b9813e30e7576d50211171f454a34f1fa0054644a6f",
+    "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
     "passed": true,
     "checks": {
       "discovery": {
@@ -681,8 +681,8 @@
     }
   },
   "customerPortal": {
-    "checkedAt": "2026-12-23T13:46:50.755Z",
-    "sourceDigest": "1060f7aa9a094539a0c66b9813e30e7576d50211171f454a34f1fa0054644a6f",
+    "checkedAt": "2026-12-23T19:57:34.414Z",
+    "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
     "livemode": false,
     "checks": {
@@ -721,11 +721,11 @@
         "passed": true
       }
     },
-    "stagingVersion": "cdc5b774-6b29-444c-99f1-d5830f442202",
+    "stagingVersion": "0deb0589-e534-4bb2-a6d1-c3dc87cb7e77",
     "passed": true
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "1060f7aa9a094539a0c66b9813e30e7576d50211171f454a34f1fa0054644a6f",
+  "sourceDigest": "e85fff26c88e174136849969f55cd5a2576e813ac93827c63aa2b48022ee35d7",
   "portalVerified": true,
-  "stagingVersion": "cdc5b774-6b29-444c-99f1-d5830f442202"
+  "stagingVersion": "0deb0589-e534-4bb2-a6d1-c3dc87cb7e77"
 }
