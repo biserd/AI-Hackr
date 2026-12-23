@@ -1,3 +1,4 @@
+import {clientGroup,countTool} from './mcp-metrics.mjs';
 import {WorkspaceGate} from './workspace-gate.mjs';
 import {problem} from './diagnostics.mjs';
 import {aggregate,countSignal,growthReport,preference,publicSignal} from './growth.mjs';
@@ -45,7 +46,7 @@ export class BrowserWorkspace extends DurableObject {
       const key=request.headers.get('Idempotency-Key');
       if(key){if(!/^[A-Za-z0-9_-]{16,128}$/.test(key))reject('INVALID_INPUT','Use an idempotency key of 16–128 letters, digits, underscores or hyphens.');id=await digest(key);}
       const channel=mcp?'mcp':identity.kind==='key'?'rest':'playground';
-      return await channelContext.run(channel,()=>operationContext.run(id,()=>routeGateway(request,this.env,service,{authenticated:true,mcp:req=>handleMcp(req,this.env,this.ctx,service,identity,undefined,this.gate)})));}
+      return await channelContext.run(mcp?{channel,client:clientGroup(identity)}:channel,()=>operationContext.run(id,()=>routeGateway(request,this.env,service,{authenticated:true,mcp:req=>handleMcp(req,this.env,this.ctx,service,identity,undefined,this.gate)})));}
     finally{if(!mcp)this.gate.release();}
   }
   async alarm(){
@@ -73,6 +74,7 @@ export class AccountDirectory extends DurableObject {
   async creditDaily(...args){return rpcResult(()=>this.accounts.creditDaily(...args));}
   async signal(event,ip){return rpcResult(()=>countSignal(this.accounts,event,ip));}
   async preference(id,enabled){return rpcResult(()=>preference(this.ctx.storage,id,enabled));}
+  async countMcp(id,group,tool,error){return rpcResult(()=>countTool(this.ctx.storage,id,group,tool,error));}
   async growth(filters){return rpcResult(()=>aggregate(this.accounts,filters));}
   async firstScrapes(filters){return rpcResult(()=>firstScrapes(this.ctx.storage,filters));}
   async billingUpdate(...args){return rpcResult(()=>this.accounts.billingUpdate(...args));}

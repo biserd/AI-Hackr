@@ -6,6 +6,23 @@
 <h2>Acquisition and activation</h2><section id="summary"></section><p id="source"></p>
 <div id="search-panel" hidden><h2>Where developers find AIHackr</h2><div class="table" id="search-rows"></div><p id="search-insight"></p></div>
 <h2>Integration and retention</h2><section id="signals"></section>
+<h2>MCP clients</h2>
+<p id="mcp-note"></p>
+<div id="mcp-clients" class="table" tabindex="0" role="region" aria-label="AIHackr client attribution" hidden></div>
+<details id="mcp-detail" hidden><summary>Tool callbacks and failure reasons</summary>
+<div class="table" tabindex="0" role="region" aria-label="AIHackr callback outcomes" id="mcp-tools"></div>
+<p id="mcp-errors"></p></details>
+<h2>OpenAI plugin performance</h2>
+<p id="openai-date">No verified OpenAI export loaded.</p>
+<div id="openai-report" hidden>
+<section id="openai-cards"></section>
+<p id="openai-note"></p>
+<div id="openai-surfaces" class="table" tabindex="0" role="region" aria-label="Calls by OpenAI surface"></div>
+<details open><summary>Tool usage and reliability</summary>
+<div id="openai-tools" class="table" tabindex="0" role="region" aria-label="OpenAI tool usage"></div></details>
+<details><summary>Daily calls and error rate</summary>
+<div id="openai-days" class="table" tabindex="0" role="region" aria-label="Daily OpenAI metrics"></div></details>
+</div>
 <h2>Revenue and capacity</h2><section id="money"></section><p id="alert" class="note"></p>
 <details><summary>Open the breakdown by landing page and referral source</summary><div id="traffic" class="table"></div></details>
 <h2>Observed browser cost</h2><div class="table" id="costs"></div><p>Last 30 UTC dates. Browser cost uses measured milliseconds including failed attempts at the marginal paid rate. Coverage must be complete. Excludes pooled allowances, inference and other services.</p>
@@ -29,6 +46,48 @@ function table(id,head,rows){
     const tr=tab.insertRow();
     for(const value of row){const cell=document.createElement(i?'td':'th');cell.textContent=value;if(String(value).includes('$-'))cell.className='negative';tr.append(cell);}
   }$(id).replaceChildren(tab);
+}
+{
+  const rate=x=>x==null?'—':num(x)+'%';
+  const clients=[['openai','OpenAI OAuth'],['oauth','Other OAuth'],['key','API key'],['session','Website session'],['unknown','Unknown']];
+  const row=(key,label)=>{
+    const ok=t[key+'_ok30']??0,failed=t[key+'_error30']??0;
+    return [label,num(ok+failed),num(ok),num(failed),percent(failed,ok+failed)];
+  };
+  const measured=Object.keys(t).some(k=>/^mcp_(client|jobs|issue|tool)_/.test(k));
+  const tracked=clients.reduce((sum,[key])=>sum+(t['mcp_jobs_'+key+'_count30']??0),0);
+  const missing=Math.max(0,(t.mcp30??0)-tracked);
+  $('mcp-note').textContent=(measured?'Last 30 UTC dates. Counts start at rollout. ':'No attributed callbacks recorded yet. ')+
+    (data.totals?num(missing)+' earlier or unclassified successful MCP jobs have no client label. ':'')+
+    'OpenAI OAuth identifies the client family. Custom connections can use the same sign-in. Callbacks include status checks and profile reads. Jobs count successful credit settlements separately.';
+  if(measured){
+    $('mcp-clients').hidden=false;
+    table('mcp-clients',['Authentication','Callbacks','OK','Errors','Error rate','Successful jobs'],
+      clients.map(([key,label])=>[...row('mcp_client_'+key,label),num(t['mcp_jobs_'+key+'_count30']??0)]));
+    const names=[...new Set(Object.keys(t).flatMap(k=>/^mcp_tool_(.+)_(ok|error)30$/.exec(k)?.slice(1,2)??[]))];
+    $('mcp-detail').hidden=!names.length;
+    if(names.length)table('mcp-tools',['Tool','Callbacks','OK','Errors','Error rate'],names.sort().map(n=>row('mcp_tool_'+n,n)));
+    const failures=Object.entries(t).filter(([k])=>/^mcp_issue_.+30$/.test(k)).sort((a,b)=>b[1]-a[1]);
+    $('mcp-errors').textContent=failures.map(([k,v])=>k.slice(10,-2).toLowerCase().replaceAll('_',' ')+' · '+num(v)).join(' / ')||'No callback errors recorded.';
+  }
+  const p=data.openai;
+  if(p){
+    const [calls,users,errors,p95]=p.totals;
+    const age=Math.floor((Date.now()-Date.parse(p.end+'T00:00:00Z'))/86400000);
+    $('openai-report').hidden=false;
+    $('openai-date').textContent=p.start+' to '+p.end+' UTC · OpenAI export across all surfaces'+(age>3?' · Refresh due':'');
+    if(age>3)$('openai-date').className='note';
+    cards('openai-cards',[
+      ['Tool calls',num(calls),'All attempts reported by OpenAI'],
+      ['Tool users',num(users),'Estimated unique users in range'],
+      ['Error rate',rate(errors),'Calls with a recorded outcome'],
+      ['P95 latency',p95==null?'—':num(p95/1000)+' s','95th percentile reported by OpenAI']]);
+    $('openai-note').textContent=(p.cardDate?num(p.currentInstalls)+' installs as of '+p.cardDate+' · '+num(p.weekly)+' weekly active users · ':'')+
+      num(p.skills)+' skill invocations · '+rate(p.authError)+' auth error rate. OpenAI includes attempts that never reach AIHackr. Do not subtract these calls from successful jobs.';
+    table('openai-surfaces',['Surface','Calls','Share'],Object.entries(p.surfaces).sort((a,b)=>b[1]-a[1]).map(([s,n])=>[s,num(n),percent(n,calls)]));
+    table('openai-tools',['Tool','Calls','Users','Error rate','P95 seconds'],Object.entries(p.tools).sort((a,b)=>b[1][0]-a[1][0]).map(([name,[n,u,e,ms]])=>[name,num(n),num(u),rate(e),num(ms==null?null:ms/1000)]));
+    table('openai-days',['UTC date','Calls','Error rate'],p.daily.slice().reverse().map(([d,n,e])=>[d,num(n),rate(e)]));
+  }
 }
 $('state').textContent=(data.origin||'Offline scenario')+'  ·  '+(data.asOf?new Date(data.asOf).toISOString().slice(0,16).replace('T',' ')+' UTC':'No operator snapshot loaded');
 if(g.rows?.length){

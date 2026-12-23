@@ -18,7 +18,9 @@
               "crawl:read",
               "crawl:write",
               "offline_access"
-            ]
+            ],
+            "authorizationUrl": "https://aihackr.com/oauth/authorize",
+            "tokenUrl": "https://aihackr.com/oauth/token"
           }
         }
       }

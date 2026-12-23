@@ -12,7 +12,7 @@ export function getCloudflareClient() {
   const {service, accountId} = request;
   async function call(...args) {
     try{return await perform(...args);}
-    catch(error){request.failure=reason(error?.category??error?.code);throw error;}
+    catch(error){request.failure=reason(error?.category??(error?.name==='TimeoutError'?'PROVIDER_TIMEOUT':error?.code));throw error;}
   }
   async function perform(path, options = {}, method = 'POST') {
     const match = path.match(/^\/accounts\/([a-z0-9]+)\/browser-run\/(markdown|content|links|json|scrape|crawl)(?:\/([a-zA-Z0-9-]+))?$/);
