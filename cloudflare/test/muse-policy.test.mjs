@@ -13,6 +13,8 @@ const content = '# Private fixture content';
 
 test('Muse is classified by the validated redirect origin and cannot use other workspace tools',()=>{
   assert(isMuseConnection(museIdentity));
+  assert(isMuseConnection({...museIdentity,oauthOrigin:'https://muse.ai'}));
+  assert(isMuseConnection({...museIdentity,oauthOrigin:'https://platform.muse.ai'}));
   assert(!isMuseConnection({...museIdentity,kind:'key'}));
   assert(!isMuseConnection({...museIdentity,oauthOrigin:'https://agent.meta.ai.example.com'}));
   for(const name of ['get_account','get_url_markdown','get_url_json','scrape_url_elements'])assert(hasToolScope(museIdentity,name));

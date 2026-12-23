@@ -51,21 +51,23 @@ test('OAuth credentials cannot manage website sessions, API keys, billing or RES
 test('unsupported metadata clients and unregistered redirects are rejected before consent',async()=>{
   const s=await setup();assert.equal((await s.start({client_id:'https://127.0.0.1/private.json'})).status,400);assert.equal((await s.start({redirect_uri:'https://attacker.example/callback'})).status,400);assert.equal((await s.start({scope:'billing:write'})).status,400);
 });
-test('a Muse registration can request page access and refresh, but not crawl scopes',async()=>{
-  const s=await setup(),museRedirect='https://agent.meta.ai/api/hatch/oauth/callback';
+test('all three Muse callback URLs can request page access and refresh, but not crawl scopes',async()=>{
+  const s=await setup(),museRedirects=['https://agent.meta.ai/api/hatch/oauth/callback','https://muse.ai/api/hatch/oauth/callback','https://platform.muse.ai/oauth/credential-test/callback'];
   const registration=await s.oauth.handle(s.request('/oauth/register',{
-    body:{client_name:'Muse',redirect_uris:[museRedirect],token_endpoint_auth_method:'none',grant_types:['authorization_code','refresh_token'],response_types:['code']},
+    body:{client_name:'Muse',redirect_uris:museRedirects,token_endpoint_auth_method:'none',grant_types:['authorization_code','refresh_token'],response_types:['code']},
     contentType:'application/json',
   }));
   assert.equal(registration.status,201);
   const client=await registration.json();
-  const params=new URLSearchParams({client_id:client.client_id,response_type:'code',redirect_uri:museRedirect,
-    scope:'account:read web:read offline_access',state:'test-muse-state',code_challenge:await challenge(),code_challenge_method:'S256',resource});
-  assert.equal((await s.oauth.handle(s.request('/oauth/authorize?'+params))).status,200);
-  params.set('scope','account:read web:read crawl:write');
-  const denied=await s.oauth.handle(s.request('/oauth/authorize?'+params));
-  assert.equal(denied.status,400);
-  assert.equal((await denied.json()).error,'invalid_scope');
+  for(const redirectUri of museRedirects){
+    const params=new URLSearchParams({client_id:client.client_id,response_type:'code',redirect_uri:redirectUri,
+      scope:'account:read web:read offline_access',state:'test-muse-state',code_challenge:await challenge(),code_challenge_method:'S256',resource});
+    assert.equal((await s.oauth.handle(s.request('/oauth/authorize?'+params))).status,200);
+    params.set('scope','account:read web:read crawl:write');
+    const denied=await s.oauth.handle(s.request('/oauth/authorize?'+params));
+    assert.equal(denied.status,400);
+    assert.equal((await denied.json()).error,'invalid_scope');
+  }
 });
 test('OAuth storage expires values, preserves metadata and paginates without leaving its prefix',async()=>{
   const storage=new Storage();let now=Date.now();const kv=new OAuthStorage(storage,{now:()=>now});for(const key of ['a','b','c'])await kv.put('p:'+key,JSON.stringify({key}),{expirationTtl:60,metadata:{app:key}});const first=await kv.list({prefix:'p:',limit:2});assert.equal(first.keys.length,2);assert.equal(first.keys[0].metadata.app,'a');assert.equal(first.list_complete,false);assert.equal((await kv.list({prefix:'p:',limit:2,cursor:first.cursor})).keys[0].name,'p:c');await assert.rejects(()=>kv.list({prefix:'foreign:',cursor:first.cursor}));now+=61000;assert.equal(await kv.get('p:a','json'),null);await kv.cleanup();assert.equal((await kv.list({prefix:'p:'})).keys.length,0);
