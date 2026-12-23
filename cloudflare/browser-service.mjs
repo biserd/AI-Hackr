@@ -16,6 +16,34 @@ async function wakeSoon(tx){
   const next=Date.now()+15000;
   if((await tx.getAlarm()??Infinity)>next)await tx.setAlarm(next);
 }
+async function nextExpiry(tx){
+  let next=Infinity;
+  for(const prefix of ['expiry:','jobexpiry:']){
+    const [key]=(await tx.list({prefix,limit:1})).keys();
+    if(key)next=Math.min(next,Number(key.split(':')[1]));
+  }
+  return next;
+}
+async function scheduleAlarm(tx,next){
+  const current=await tx.getAlarm();
+  if(Number.isFinite(next)){
+    if(current!==next)await tx.setAlarm(next);
+  }else if(current!==null)await tx.deleteAlarm();
+}
+async function hasPendingWork(tx){
+  return (await tx.list({prefix:'pending:',limit:1})).size>0||
+    (await tx.list({prefix:'active-crawl:',limit:1})).size>0;
+}
+async function sleepIfIdle(tx){
+  if(await hasPendingWork(tx))return;
+  // An unindexed legacy crawl may still need its recovery alarm. A fresh
+  // workspace with no crawl records can safely sleep immediately.
+  if(!await tx.get('jobs-index-v1')){
+    if((await tx.list({prefix:'job:',limit:1})).size)return;
+    await tx.put('jobs-index-v1',true);
+  }
+  await scheduleAlarm(tx,Math.max(Date.now()+1000,await nextExpiry(tx)));
+}
 export class BrowserService {
   constructor(env, storage, { fetcher = (...args) => fetch(...args), validateUrl = validatePublicUrl } = {}) {
     this.env = env; this.storage = storage; this.fetcher = fetcher; this.validateUrl = validateUrl; this.robots = new Map();
@@ -80,8 +108,11 @@ export class BrowserService {
       op.settled=true;
       await this.storage.put('operation:'+op.id,op);
     }
-    if(op.transient)await this.storage.delete('operation:'+op.id);
-    await this.storage.delete('pending:'+op.id);
+    await this.storage.transaction(async tx=>{
+      if(op.transient)await tx.delete('operation:'+op.id);
+      await tx.delete('pending:'+op.id);
+      await sleepIfIdle(tx);
+    });
   }
   async completeOperation(id,result,charged,browserMs){
     const op=await this.storage.get('operation:'+id);
@@ -302,8 +333,12 @@ export class BrowserService {
     }
     const op=await this.storage.get('operation:'+id);
     if(op){Object.assign(op,{status:'completed',charged:job.charged??0,browserMs:Number.isFinite(job.browserSecondsUsed)?job.browserSecondsUsed*1000:null,expiresAt:job.expiresAt,finishedAt:job.retainedAt,providerStatus:job.status,failure:job.charged?null:job.status.startsWith('cancel')?'CRAWL_CANCELLED':'NO_CRAWL_PAGES'});await this.storage.put('operation:'+id,op);await this.finishCredits(op);}
-    await this.storage.delete('retries:'+id);
-    await this.storage.delete('active-crawl:'+id);await this.storage.put('jobexpiry:'+String(job.expiresAt).padStart(13,'0')+':'+id,id);
+    await this.storage.transaction(async tx=>{
+      await tx.delete('retries:'+id);
+      await tx.delete('active-crawl:'+id);
+      await tx.put('jobexpiry:'+String(job.expiresAt).padStart(13,'0')+':'+id,id);
+      await sleepIfIdle(tx);
+    });
     const records=[]; for(let i=offset;i<Math.min(offset+10,job.recordCount);i++) records.push(await this.readRecord(id,i));
     return this.crawlEnvelope(job,records,offset+10<job.recordCount?offset+10:null);
   }
@@ -324,18 +359,28 @@ export class BrowserService {
   async cancelCrawl(id) {
     const job=await this.storage.get('job:'+id); if(!job || job.expiresAt<=Date.now()) reject('NOT_FOUND','Unknown workspace crawl.',404);
     if(!terminal(job.status)) await this.provider('crawl/'+job.providerId,'DELETE');
-    job.cancelRequested=true;await this.storage.put('job:'+id,job);await this.storage.transaction(wakeSoon);
+    job.cancelRequested=true;await this.storage.put('job:'+id,job);
+    if(!job.cached)await this.storage.transaction(wakeSoon);
     // Keep the hold until the provider reports terminal records, including partial results.
     await this.getCrawl(id);
     return {success:true,id,status:job.status==='completed'?'completed':'cancelled',engine:engineName};
   }
   async cleanup() {
-    // A cold start has only durable state. Arm a fallback before touching remote
-    // services. A disconnected instance must let Cloudflare retry on a new one.
-    const fallback=Date.now()+120000;
     try {
-      await this.storage.setAlarm(fallback);
       await this.indexJobs();
+      const fallback=Date.now()+120000;
+      // Only arm recovery when there is durable work to process now. An idle
+      // invocation must never create another short-interval wakeup.
+      const due=await this.storage.transaction(async tx=>{
+        const expiry=await nextExpiry(tx);
+        if(!await hasPendingWork(tx)&&expiry>Date.now()){
+          await scheduleAlarm(tx,expiry);
+          return false;
+        }
+        if((await tx.getAlarm()??Infinity)>fallback)await tx.setAlarm(fallback);
+        return true;
+      });
+      if(!due)return;
       const now=Date.now();
       let retry=false;
       const disconnected=e=>e?.disconnected===true||/instance is no longer active|connection closed/i.test(e?.message??'');
@@ -395,24 +440,22 @@ export class BrowserService {
       // Never move another request's earlier wakeup. Idle objects sleep until
       // the next actual expiry instead of executing cleanup every hour.
       await this.storage.transaction(async tx=>{
-        let next=retry?Date.now()+30000:Infinity;
-        const earlier=await tx.getAlarm();
-        if(earlier>Date.now()&&earlier!==fallback)next=Math.min(next,earlier);
         const active=await tx.list({prefix:'active-crawl:',limit:100});
+        const pending=await tx.list({prefix:'pending:',limit:100});
+        let next=Math.max(Date.now()+1000,await nextExpiry(tx));
+        if(active.size||pending.size){
+          const earlier=await tx.getAlarm();
+          if(earlier>Date.now()&&earlier!==fallback)next=Math.min(next,earlier);
+          if(retry)next=Math.min(next,Date.now()+30000);
+        }
         for(const [,id] of active){
           const retries=await tx.get('retries:'+id)??0;
           next=Math.min(next,Date.now()+15000*2**retries);
         }
-        const pending=await tx.list({prefix:'pending:',limit:100});
         if(pending.size>=100||[...pending.values()].some(id=>!active.has('active-crawl:'+id))){
           next=Math.min(next,Date.now()+(retry?30000:15000));
         }
-        for(const prefix of ['expiry:','jobexpiry:']){
-          const [key]=(await tx.list({prefix,limit:1})).keys();
-          if(key)next=Math.min(next,Math.max(Date.now()+1000,Number(key.split(':')[1])));
-        }
-        if(Number.isFinite(next))await tx.setAlarm(next);
-        else await tx.deleteAlarm();
+        await scheduleAlarm(tx,next);
       });
     }catch(error){
       problem('alarm',error?.disconnected||/instance is no longer active|connection closed/i.test(error?.message??'')?'disconnected':'storage');
