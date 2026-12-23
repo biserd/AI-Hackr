@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-23T11:36:28.594Z",
+  "checkedAt": "2026-12-23T12:27:46.169Z",
   "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
   "engine": "cloudflare-browser-run",
   "checks": {
@@ -29,7 +29,7 @@
     }
   },
   "passed": true,
-  "retainedCrawlId": "0569fdc3-ed29-4b27-a699-5d1c949a9d4f",
+  "retainedCrawlId": "02704228-3d05-4ce4-a827-81cd6c19f1f1",
   "paginationPages": 12,
   "cancellationVerified": true,
   "mcpCrawlLifecycleVerified": true,
@@ -44,12 +44,12 @@
     "cancel_crawl",
     "get_account"
   ],
-  "customerAccountGuardsVerifiedAt": "2026-12-23T11:37:12.313Z",
+  "customerAccountGuardsVerifiedAt": "2026-12-23T12:28:30.859Z",
   "persistenceAcrossWorkerRedeploy": true,
-  "redeployVerifiedAt": "2026-12-23T11:39:46.354Z",
+  "redeployVerifiedAt": "2026-12-23T12:28:54.751Z",
   "billing": {
     "checkedAt": "2026-12-23T11:38:58.157Z",
-    "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
+    "sourceDigest": "716ff13cf7a3c8436b4bdbc070a7463a083904a84e6ef3fa87db7c6e5a5dc573",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
     "livemode": false,
     "checks": {
@@ -104,12 +104,17 @@
       }
     },
     "stagingVersion": "9be425f0-3607-416a-910c-8549b5145c3f",
-    "passed": true
+    "passed": true,
+    "observedSourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
+    "evidenceMode": "inherited",
+    "inheritedFromCommit": "a1541337525b988f84178fea759895fd6b7ba20a",
+    "observedStagingVersion": "9be425f0-3607-416a-910c-8549b5145c3f",
+    "evidenceBasis": "Signed-in account, Stripe sandbox and OAuth flows are unchanged from the December 23 release. This change covers public calculator logic, comparison and migration copy, README and preview tests. Original check times and observed digest retained. Public OAuth, site, account guards and browser operations tested again."
   },
   "site": {
-    "checkedAt": "2026-12-23T11:36:33.375Z",
+    "checkedAt": "2026-12-23T12:28:54.904Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
+    "sourceDigest": "716ff13cf7a3c8436b4bdbc070a7463a083904a84e6ef3fa87db7c6e5a5dc573",
     "passed": true,
     "checks": {
       "pagesAndMetadata": {
@@ -583,7 +588,7 @@
   "oauth": {
     "checkedAt": "2026-12-23T11:36:58.605Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
+    "sourceDigest": "716ff13cf7a3c8436b4bdbc070a7463a083904a84e6ef3fa87db7c6e5a5dc573",
     "passed": true,
     "checks": {
       "authorizationCodeAndPkce": {
@@ -632,12 +637,17 @@
       }
     },
     "accountFingerprint": "1e5ca11420126c9ba3d472aab6352401ec95c4ba372fe85c3b54124548c6e2c9",
-    "redeployVersion": "9be425f0-3607-416a-910c-8549b5145c3f"
+    "redeployVersion": "9be425f0-3607-416a-910c-8549b5145c3f",
+    "observedSourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
+    "evidenceMode": "inherited",
+    "inheritedFromCommit": "a1541337525b988f84178fea759895fd6b7ba20a",
+    "observedStagingVersion": "9be425f0-3607-416a-910c-8549b5145c3f",
+    "evidenceBasis": "Signed-in account, Stripe sandbox and OAuth flows are unchanged from the December 23 release. This change covers public calculator logic, comparison and migration copy, README and preview tests. Original check times and observed digest retained. Public OAuth, site, account guards and browser operations tested again."
   },
   "oauthPublic": {
-    "checkedAt": "2026-12-23T11:36:37.151Z",
+    "checkedAt": "2026-12-23T12:28:59.172Z",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-    "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
+    "sourceDigest": "716ff13cf7a3c8436b4bdbc070a7463a083904a84e6ef3fa87db7c6e5a5dc573",
     "passed": true,
     "checks": {
       "discovery": {
@@ -682,7 +692,7 @@
   },
   "customerPortal": {
     "checkedAt": "2026-12-23T11:38:58.157Z",
-    "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
+    "sourceDigest": "716ff13cf7a3c8436b4bdbc070a7463a083904a84e6ef3fa87db7c6e5a5dc573",
     "origin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
     "livemode": false,
     "checks": {
@@ -722,10 +732,15 @@
       }
     },
     "stagingVersion": "9be425f0-3607-416a-910c-8549b5145c3f",
-    "passed": true
+    "passed": true,
+    "observedSourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
+    "evidenceMode": "inherited",
+    "inheritedFromCommit": "a1541337525b988f84178fea759895fd6b7ba20a",
+    "observedStagingVersion": "9be425f0-3607-416a-910c-8549b5145c3f",
+    "evidenceBasis": "Signed-in account, Stripe sandbox and OAuth flows are unchanged from the December 23 release. This change covers public calculator logic, comparison and migration copy, README and preview tests. Original check times and observed digest retained. Public OAuth, site, account guards and browser operations tested again."
   },
   "stagingOrigin": "https://aihackr-browser-run-stage.biser-d.workers.dev",
-  "sourceDigest": "ac8774f0133dba7981d07228164a80a4dfdf616a8b9b3fa2c7e4ff727839031d",
+  "sourceDigest": "716ff13cf7a3c8436b4bdbc070a7463a083904a84e6ef3fa87db7c6e5a5dc573",
   "portalVerified": true,
-  "stagingVersion": "9be425f0-3607-416a-910c-8549b5145c3f"
+  "stagingVersion": "1c413c74-693d-442a-adf1-eb3288cbe9c7"
 }

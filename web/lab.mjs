@@ -63,13 +63,31 @@ function convert(input,mode,base){
   return walk(doc,0).replace(/\n\s*\n/g,'\n\n').trim()||'No visible text found.';
 }
 function cost(form){
-  const pages=Number(form.pages.value),extracts=Number(form.extracts.value);
+  const pages=form.elements.pages.valueAsNumber,extracts=form.elements.extracts.valueAsNumber;
   const need=pages+5*extracts;
-  const plan=[[1200,0,'Free'],[4200,7,'Starter'],[8700,15,'Builder'],[21200,29,'Scale']].find(p=>p[0]>=need);
-  let result=need.toLocaleString()+' credits per month\nAIHackr · '+(plan?plan[2]+' at $'+plan[1]+'/month, '+(plan[0]-need).toLocaleString()+' credits spare':'Outside the listed plans');
-  if(form.dataset.lab==='compare')result+='\nFirecrawl · '+(pages<=1000?'Free':pages<=5000?'Hobby $19/month':pages<=100000?'Standard $99/month':pages<=500000?'Growth $399/month':'Check volume pricing');
-  if(pages+extracts>30000)result+='\nExceeds even 30 full days of the shared AIHackr allowance.';
-  return result;
+  if(!form.dataset.plans)throw Error('Refresh this page to load current prices.');
+  const plan=JSON.parse(form.dataset.plans).find(([, ,credits])=>credits>=need);
+  const lines=[need.toLocaleString('en-US')+' credits per month',
+    'AIHackr · '+(plan?plan[0]+' at $'+plan[1]+'/month, '+(plan[2]-need).toLocaleString('en-US')+' credits spare':'Outside the listed plans')];
+  if(form.dataset.lab==='compare'){
+    const mode=form.elements.topups.value;
+    const options=JSON.parse(form.dataset.firecrawl).map(([name,price,included,extra])=>{
+      const blocks=Math.ceil(Math.max(0,need-included)/extra);
+      return {name,price,blocks,total:price+blocks*5};
+    });
+    const base=options.find(o=>o.blocks===0);
+    const best=options.filter(o=>!o.blocks||mode==='all'||(mode==='paid'&&o.price>0))
+      .sort((a,b)=>a.total-b.total||a.blocks-b.blocks)[0];
+    const describe=o=>o?o.name+' at $'+o.total+'/month':'Outside the listed plans';
+    if(mode!=='none'){
+      const detail=best.blocks?' ($'+best.price+' base + '+best.blocks+' × $5)':'';
+      lines.push('Firecrawl · '+describe(best)+detail);
+      lines.push('Top-ups allowed · '+(mode==='all'?'Free and paid plans (single team)':'Paid plans only'));
+    }
+    lines.push('Firecrawl without top-ups · '+describe(base));
+  }
+  if(pages+extracts>30000)lines.push('Exceeds even 30 full days of the shared AIHackr allowance.');
+  return lines.join('\n');
 }
 async function live(path,method,body){
   const response=await fetch(path,{method,credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()},body});
@@ -87,7 +105,14 @@ for(const form of document.querySelectorAll('form[data-lab]')){
   const copy=form.querySelector('[data-copy]'),save=form.querySelector('[data-save]');
   const area=form.querySelector('textarea'),url=form.querySelector('[name=sourceURL]');
   const sample=area?.value;
-  if(form.pages)form.elements.pages.addEventListener('input',()=>{if(form.checkValidity())run();});
+  if(form.pages)form.addEventListener('input',()=>{
+    if(form.checkValidity())run();
+    else{
+      out.textContent='';
+      copy.disabled=save.disabled=true;
+      status.textContent='Enter a whole number from 0 to 1,000,000 in each field.';
+    }
+  });
   const run=async e=>{
     e?.preventDefault();
     const submitter=e?.submitter;
@@ -115,7 +140,7 @@ for(const form of document.querySelectorAll('form[data-lab]')){
         result=convert(raw,mode,base);
       }
       if(result.length>600000)throw Error('Output exceeds 600,000 characters. Try a smaller input.');
-      out.textContent=result;status.textContent='Result ready · '+result.length.toLocaleString()+' characters';
+      out.textContent=result;status.textContent=form.pages?'Monthly estimate in USD':'Result ready · '+result.length.toLocaleString()+' characters';
       copy.disabled=save.disabled=false;
       if(e)signal('tool_success');
     }catch(error){status.textContent=error.message;}
