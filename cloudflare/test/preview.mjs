@@ -118,6 +118,46 @@ try{
   await page.click('#demo-form button');
   assert.equal(await page.inputValue('#target'),'http://127.0.0.1/private');
   assert(!requests.some(path=>path.startsWith('/v2/')));
+  await page.goto(origin+'/compare/firecrawl');
+  const compare=page.locator('form[data-lab=compare]');
+  const output=compare.locator('pre');
+  await compare.getByText(/Free at \$5\/month/).first().waitFor();
+  for(const [pages,extracts,ai,fire] of [
+    [0,0,0,0],[1000,0,0,0],[1200,0,0,5],[1201,0,7,5],[2000,0,7,5],
+    [3500,0,7,5],[3501,0,7,10],[4200,0,7,10],[4201,0,15,10],
+    [8000,0,15,15],[8701,0,29,19],[10000,0,29,19],[15000,0,29,19],
+    [15001,0,29,24],[20000,0,29,29],[21200,0,29,34],[21201,0,null,34],
+    [1000,50,7,5],[0,3000,29,19],[0,3001,29,24],[100000,0,null,99],
+    [500000,0,null,399],[1000000,0,null,749],[1000000,1,null,754]
+  ]){
+    await compare.locator('[name=pages]').fill(String(pages));
+    await compare.locator('[name=extracts]').fill(String(extracts));
+    const [credits,ours,theirs]=(await output.textContent()).split('\n');
+    assert(credits.startsWith((pages+5*extracts).toLocaleString('en-US')+' credits'),credits);
+    assert(ours.includes(ai===null?'Outside the listed plans':'$'+ai+'/month'),ours);
+    assert(theirs.includes('$'+fire+'/month'),theirs);
+  }
+  await compare.locator('[name=pages]').fill('2000');
+  await compare.locator('[name=extracts]').fill('0');
+  await compare.locator('[name=topups]').selectOption('paid');
+  assert.match(await output.textContent(),/Firecrawl · Hobby at \$19\/month/);
+  await compare.locator('[name=pages]').fill('15001');
+  assert.match(await output.textContent(),/Firecrawl · Hobby at \$24\/month/);
+  await compare.locator('[name=topups]').selectOption('none');
+  assert.match(await output.textContent(),/without top-ups · Standard at \$99\/month/);
+  assert(!(await output.textContent()).includes('$24/month'));
+  for(const bad of ['', '-1','1.5','1000001']){
+    await compare.locator('[name=extracts]').fill(bad);
+    assert.equal(await output.textContent(),'');
+    assert(await compare.locator('[data-copy]').isDisabled());
+  }
+  await compare.locator('[name=extracts]').fill('1');
+  assert(await compare.locator('[data-save]').isEnabled());
+  await page.goto(origin+'/tools/web-scraping-cost-calculator');
+  const standalone=page.locator('form[data-lab=cost]');
+  await standalone.locator('[name=extracts]').fill('1000');
+  assert.match(await standalone.locator('pre').textContent(),/7,000 credits per month\nAIHackr · Builder at \$15\/month/);
+  assert(!requests.some(path=>path.startsWith('/v2/')));
   for(const [slug] of tools){
     await page.goto(origin+'/tools/'+slug);
     const form=page.locator('form[data-lab]');

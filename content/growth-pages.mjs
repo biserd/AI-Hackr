@@ -1,4 +1,5 @@
-import {bodies,code,escape} from './pages.mjs';
+import {FREE_MONTHLY_CREDITS,PLANS} from '../cloudflare/plans.mjs';
+import {bodies,code,escape,table} from './pages.mjs';
 import './markdown-guides.mjs';
 import {tools,providers,guides,discovery} from './catalog.mjs';
 import {endpoints,samples,reference,resultPanel} from './reference.mjs';
@@ -6,10 +7,34 @@ import {recipes,workflow} from './workflows.mjs';
 const site='https://aihackr.com/docs/quickstart';
 const action=`<p><a href="/#signup">Get 1,200 free monthly API credits</a> · No credit card required. <a href="/docs/quickstart">Make a first request</a>.</p>`;
 const examples=`<p><a href="/docs/reference">Run a live request or copy Python and JavaScript examples</a>. Use a server environment variable for your API key.</p>`;
-const compareForm=(compare=false)=>`<form class="lab" data-lab="${compare?'compare':'cost'}">
-<label>${compare?'Successful basic Markdown scrapes per month':'Successful scrapes, maps and retained pages per month'}<input name="pages" type="number" min="0" max="1000000" value="2000" required></label>
-<label ${compare?'hidden':''}>Successful extractions per month<input name="extracts" type="number" min="0" max="1000000" value="0" required></label>
+// Month-to-month USD pricing checked against https://www.firecrawl.dev/pricing on 2026-12-23.
+// Each row gives the plan, monthly price, included credits and credits per $5 top-up.
+const firecrawlRates=[
+  ['Free',0,1000,2500],
+  ['Hobby',19,15000,3000],
+  ['Standard',99,100000,3500],
+  ['Growth',399,500000,4000],
+  ['Scale',749,1000000,5000]
+];
+const aiRates=[['Free',0,FREE_MONTHLY_CREDITS],...PLANS.map(p=>[p.name,p.amount/100,FREE_MONTHLY_CREDITS+p.credits])];
+const compareForm=(compare=false)=>`<form class="lab" data-lab="${compare?'compare':'cost'}" data-plans="${escape(JSON.stringify(aiRates))}"${compare?' data-firecrawl="'+escape(JSON.stringify(firecrawlRates))+'"':''}>
+<label>${compare?'Basic Markdown pages per month':'Successful scrapes, maps and retained pages per month'}<input name="pages" type="number" min="0" max="1000000" value="2000" required></label>
+<label>${compare?'JSON pages per month':'Successful extractions per month'}<input name="extracts" type="number" min="0" max="1000000" value="0" required></label>
+${compare?`<label>Firecrawl top-ups<select name="topups">
+<option value="all">Free and paid plans (single team)</option>
+<option value="paid">Paid plans only</option>
+<option value="none">No top-ups</option>
+</select></label>`:''}
 <button class="button primary">Calculate</button>${resultPanel}</form>`;
+const compareFirecrawl=`<h2>Estimate your monthly cost</h2>
+<p>Count each page once. A basic Markdown page uses one credit. A JSON page uses five credits with AIHackr Extract or Firecrawl Scrape with JSON output. Firecrawl charges one base credit plus four for JSON.</p>
+${compareForm(true)}
+<p>Estimates use monthly USD prices, a fresh allowance and no other usage. Firecrawl top-ups come in $5 increments. Only single-team accounts can add credits to Free. The estimate assumes your spending cap allows the required top-ups. AIHackr has no automatic overages.</p>
+<h2>Firecrawl monthly plans and top-ups</h2>
+${table(['Firecrawl plan','Monthly USD','Included credits','Extra credits per $5'],firecrawlRates.map(([name,usd,credits,extra])=>[name,'$'+usd,credits.toLocaleString('en-US'),extra.toLocaleString('en-US')]))}
+<p>At 4,000 Markdown pages, AIHackr Starter costs $7 and Firecrawl Free with two top-ups costs $10. At 10,000 pages, Firecrawl Hobby costs $19 and AIHackr Scale costs $29. These are monthly estimates before tax. Daily limits and concurrency can affect how quickly you can run the work.</p>
+<h2>Retrieving crawl results</h2>
+<p>AIHackr keeps completed crawl results available through the API for seven days. <a href="https://docs.firecrawl.dev/features/crawl">Firecrawl’s crawl API</a> lets you retrieve results for 24 hours after completion. You can still view them in the Firecrawl activity logs afterward.</p>`;
 const markup=`<title>Field notes</title>
 <meta name="description" content="A developer notebook">
 <meta property="og:title" content="Field notes">
@@ -38,10 +63,10 @@ for(const [slug,title,,,format] of tools){
 const compare={
  firecrawl:[
   'For a small Markdown feed, compare the number of pages you actually need. If the workflow starts with discovery across the open web, Firecrawl has a search endpoint. AIHackr requires a starting URL.',
-  '1,000 credits monthly free. Hobby costs $19 for 5,000 when billed monthly. Standard is $99 for 100,000 and Growth is $399 for 500,000. Basic scrape or crawl pages cost one each. Extra features can change cost.',
+  'For 2,000 Markdown pages a month, AIHackr Starter costs $7. Firecrawl Free with one $5 top-up covers the same usage for an eligible single team. Without top-ups, Firecrawl Hobby costs $19 per month for 15,000 credits.',
   'Managed rendering, Map, Crawl, structured extraction, Search and batch workflows. Use SDKs or remote MCP. Limited keyless MCP discovery and Search, Scrape and Parse are available. Connect an account or key for more tools.',
   'Free accounts allow 10 scrape requests per minute and two concurrent browsers. Hobby lists five concurrent browsers. Check per-endpoint and keyless caps separately.',
-  ['https://www.firecrawl.dev/pricing','https://docs.firecrawl.dev/rate-limits','https://docs.firecrawl.dev/mcp-server']],
+  ['https://www.firecrawl.dev/pricing','https://docs.firecrawl.dev/rate-limits','https://docs.firecrawl.dev/mcp-server'],'December 23, 2026'],
  'jina-reader':[
   'For one-off reading, prefix a public URL with https://r.jina.ai/ and inspect the text. Use a job-oriented API if your application needs a bounded crawl, cancellation and a result history.',
   'Free access by IP. New keys include 10 million tokens. Reader bills by output tokens, so sample both long and short pages before calculating spend. Check the live token quote before purchase.',
@@ -71,7 +96,7 @@ for(const [slug,name] of providers){
   const [use,price,features,limits,links,checked='December 12, 2026']=compare[slug];
   bodies['/compare/'+slug]=`<p>${use}</p><h2>What you pay for</h2><p>${price}</p>
     <p>AIHackr includes 1,200 free credits each month. Starter adds 3,000 for $7, Builder adds 7,500 for $15 and Scale adds 20,000 for $29 monthly. Scrape and Map cost one credit on success, a retained crawl page costs one and Extract costs five.</p>
-    ${slug==='firecrawl'?'<h2>Compare monthly USD plans</h2><p>Assumes one credit per basic Markdown scrape, no add-ons, monthly billing and a fresh allowance. Capacity and results can differ by target.</p>'+compareForm(true):'<p><a href="/tools/web-scraping-cost-calculator">Estimate your AIHackr usage</a>. Different billing units prevent a fixed page-for-page conversion.</p>'}
+    ${slug==='firecrawl'?compareFirecrawl:'<p><a href="/tools/web-scraping-cost-calculator">Estimate your AIHackr usage</a>. Different billing units prevent a fixed page-for-page conversion.</p>'}
     <h2>Where ${name} fits</h2><p>${features}</p><p>${limits}</p>
     <h2>Where AIHackr fits</h2><p>Use REST with a server-side API key or connect remote MCP with OAuth or a key. Read JavaScript-rendered pages as Markdown, HTML or links, extract JSON or start a crawl of up to 100 pages. Web search and batch submission are unavailable.</p>
     <p>Each workspace allows three simultaneous requests, 30 engine operations a minute and two active crawls. Customers share 1,000 attempted pages per UTC day. Test the same permitted URLs and count usable results, latency and total spend.</p>
