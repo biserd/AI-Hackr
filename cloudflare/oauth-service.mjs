@@ -15,7 +15,10 @@ export class OAuthService {
     this.kv=new OAuthStorage(storage,{prefix:'oauth-kv:'+new URL(this.issuer).host+':'});this.env={OAUTH_KV:this.kv};
     this.server=new OAuthAuthorizationServer({issuer:this.issuer,resources:[this.resource],authorizeEndpoint:'/oauth/authorize',tokenEndpoint:'/oauth/token',clientRegistrationEndpoint:'/oauth/register',scopesSupported:Object.keys(OAUTH_SCOPES),accessTokenTTL:900,refreshTokenTTL:30*86400,clientRegistrationTTL:90*86400,clientIdMetadataDocumentEnabled:true,
       clientRegistrationCallback:()=>undefined,
-      tokenExchangeCallback:options=>({refreshTokenTTL:options.scope.includes('offline_access')?30*86400:0}),
+      tokenExchangeCallback:options=>({
+        accessTokenTTL:isMuseRedirect(options.props?.clientOrigin)?3660:undefined,
+        refreshTokenTTL:options.scope.includes('offline_access')?30*86400:0,
+      }),
       onError:()=>undefined,
     });
     this.api=this.server.getOAuthApi(this.env);
